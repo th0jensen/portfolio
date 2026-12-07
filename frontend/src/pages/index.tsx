@@ -3,6 +3,7 @@ import { ArrowRight, Download, ExternalLink, Play, Star } from 'lucide';
 import DotMatrix from '../components/dot-matrix.tsx';
 import ProjectCard from '../components/project-card.tsx';
 import SectionHeader from '../components/section-header.tsx';
+import TransportService from '../components/transport-service.tsx';
 import ZedContribution from '../components/zed-contribution.tsx';
 import { formatCompact } from '../lib/format.ts';
 import Icon from '../lib/icon.tsx';
@@ -21,7 +22,7 @@ const homeCopy = {
     available: 'Open for work',
     zed: 'Zed contributions',
     zedDescription:
-      'Zed Guild member and Gruber Darker maintainer, with contributions in Rust and GPUI.',
+      'I contribute Rust and GPUI code as a Zed Guild member and maintain Gruber Darker, a theme with 70k+ downloads.',
     projects: 'Personal projects',
     projectsDescription: 'Rust, native software, and shipped products.',
     contact: 'Have something worth building?',
@@ -62,7 +63,8 @@ const homeCopy = {
     automata: 'Automata',
     available: 'Åpen for arbeid',
     zed: 'Zed-bidrag',
-    zedDescription: 'Zed Guild-medlem, Gruber Darker-vedlikeholder og bidragsyter i Rust og GPUI.',
+    zedDescription:
+      'Som Zed Guild-medlem bidrar jeg med kode i Rust og GPUI. Jeg vedlikeholder også Gruber Darker, et tema med over 70 000 nedlastinger.',
     projects: 'Personlige prosjekter',
     projectsDescription: 'Rust, native programvare og lanserte produkter.',
     contact: 'Har du noe verdt å bygge?',
@@ -316,6 +318,7 @@ export default function Home() {
           <div class='technical-grid absolute inset-0 opacity-40' />
         </div>
         <div class='mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10'>
+          <TransportService />
           <SectionHeader
             eyebrow={`02 / ${loc.work.subtitle}`}
             title={copy.zed}

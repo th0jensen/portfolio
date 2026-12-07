@@ -2,6 +2,7 @@ import { Link } from '../components/link.tsx';
 import { ArrowUpRight, GitFork, Star } from 'lucide';
 import type { ExperienceItem } from '../bindings/index.ts';
 import PageHeader from '../components/page-header.tsx';
+import TransportService from '../components/transport-service.tsx';
 import ZedContribution from '../components/zed-contribution.tsx';
 import { formatCompact } from '../lib/format.ts';
 import Icon from '../lib/icon.tsx';
@@ -53,6 +54,7 @@ export default function Experience() {
       />
 
       <div class='mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10'>
+        <TransportService />
         <div
           {...reveal}
           data-scramble-group
@@ -138,7 +140,24 @@ export default function Experience() {
                     </Link>
 
                     <p class='mt-4 max-w-3xl whitespace-pre-line text-[0.9375rem] leading-7 text-muted-foreground'>
-                      {item.description}
+                      {locale === 'no' && item.name === 'th0jensen/bless'
+                        ? 'En mobilvennlig sideviser som bevarer fargene i terminalutskriften.'
+                        : locale === 'no' && item.name === 'th0jensen/fff-gpui'
+                        ? 'Et GPUI-grensesnitt for fff med filsøk på tvers av systemet og integrasjon med Zed.'
+                        : item.description}
+                      {item.name === 'th0jensen/fff-gpui' && (
+                        <>
+                          {' '}
+                          <Link href='https://github.com/jellydn/vscode-fff-gpui' external>
+                            {locale === 'no'
+                              ? 'VS Code-utvidelsen fra jellydn'
+                              : 'The VS Code extension by jellydn'}
+                          </Link>
+                          {locale === 'no'
+                            ? ' bruker fff-gpui til filsøk.'
+                            : ' uses fff-gpui for file search.'}
+                        </>
+                      )}
                     </p>
                   </div>
 
