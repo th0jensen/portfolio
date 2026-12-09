@@ -1,7 +1,7 @@
 import { Link, LinkButton } from '../components/link.tsx';
 import { ArrowRight, Download, ExternalLink, Play, Star } from 'lucide';
 import DotMatrix from '../components/dot-matrix.tsx';
-import ProjectCard from '../components/project-card.tsx';
+import ProjectCard, { TransportCard } from '../components/project-card.tsx';
 import SectionHeader from '../components/section-header.tsx';
 import ZedContribution from '../components/zed-contribution.tsx';
 import { formatCompact } from '../lib/format.ts';
@@ -23,9 +23,6 @@ const homeCopy = {
     zedDescription:
       'I contribute Rust and GPUI code as a Zed Guild member and maintain Gruber Darker, a theme with 70k+ downloads.',
     projects: 'Selected projects',
-    professional: 'Professional work',
-    transport:
-      'I design, build, and operate the logistics and internal workflow software at Transport-Service AS.',
     projectsDescription: 'Rust, native software, and shipped products.',
     contact: 'Have something worth building?',
     contactLines: ['Have something', 'worth building?'],
@@ -68,9 +65,6 @@ const homeCopy = {
     zedDescription:
       'Som Zed Guild-medlem bidrar jeg med kode i Rust og GPUI. Jeg vedlikeholder også Gruber Darker, et tema med over 70 000 nedlastinger.',
     projects: 'Utvalgte prosjekter',
-    professional: 'Arbeidsliv',
-    transport:
-      'Jeg har ansvar for arkitektur, utvikling og drift av programvaren Transport-Service AS bruker til logistikk og interne arbeidsflyter.',
     projectsDescription: 'Rust, native programvare og lanserte produkter.',
     contact: 'Har du noe verdt å bygge?',
     contactLines: ['Har du noe', 'verdt å bygge?'],
@@ -461,23 +455,12 @@ export default function Home() {
 
           {personalProjects.length > 0 && (
             <div {...revealStagger} class='grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3'>
-              <article class='glass-card p-5 sm:p-8 md:col-span-full'>
-                <p class='font-mono text-[0.6875rem] uppercase tracking-[0.13em] text-muted-foreground'>
-                  {copy.professional}
-                </p>
-                <h3 class='mt-3 whitespace-nowrap text-xl font-bold tracking-[-0.035em] sm:text-3xl'>
-                  <Link
-                    href='/experience#transport-service'
-                    class='text-inherit hover:text-primary'
-                  >
-                    Transport-Service AS
-                  </Link>
-                </h3>
-                <p class='mt-4 max-w-2xl leading-7 text-muted-foreground'>{copy.transport}</p>
-              </article>
+              <div class='h-full'>
+                <TransportCard index={0} copy={loc.work} />
+              </div>
               {personalProjects.map((project, index) => (
                 <div class='h-full'>
-                  <ProjectCard project={project} index={index} copy={loc.work} />
+                  <ProjectCard project={project} index={index + 1} copy={loc.work} />
                 </div>
               ))}
             </div>

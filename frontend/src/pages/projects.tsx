@@ -1,5 +1,5 @@
 import PageHeader from '../components/page-header.tsx';
-import ProjectCard from '../components/project-card.tsx';
+import ProjectCard, { TransportCard } from '../components/project-card.tsx';
 import { useLocale } from '../lib/locale.ts';
 import { reveal, revealStagger } from '../lib/motion.ts';
 import { useServerData } from '../lib/server-data.ts';
@@ -46,11 +46,14 @@ export default function Projects() {
             class='grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3'
             {...revealStagger}
           >
+            <div class='h-full'>
+              <TransportCard index={1} headingLevel={2} copy={loc.work} />
+            </div>
             {secondaryProjects.map((project, index) => (
               <div class='h-full'>
                 <ProjectCard
                   project={project}
-                  index={index + 1}
+                  index={index + 2}
                   headingLevel={2}
                   copy={loc.work}
                 />
