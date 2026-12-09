@@ -288,7 +288,7 @@
       "language": "JSON",
       "language_color": "#f1e05a",
       "type": "zed-extension",
-      "downloads": 70000,
+      "downloads": 100,
       "zed_extension_url": "zed://extension/gruber-darker",
       "github_url": "https://github.com/th0jensen/gruber-darker.zed",
       "zed_extension_id": "gruber-darker",
