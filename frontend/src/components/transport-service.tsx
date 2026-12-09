@@ -25,7 +25,10 @@ const copy = {
 export default function TransportService() {
   const text = copy[useLocale()()];
   return (
-    <section class='mb-16'>
+    <section
+      id='transport-service'
+      class='mb-16 scroll-mt-24 [&_h2]:whitespace-nowrap [&_h2]:text-[clamp(1.5rem,8vw,3rem)] md:[&_h2]:text-[clamp(1.5rem,3.6vw,3rem)]'
+    >
       <SectionHeader eyebrow={text.label} title='Transport-Service AS' description={text.intro} />
       <h3 class='mb-4 text-2xl font-bold'>Pallescanner</h3>
       <div class='grid gap-5 text-base leading-7 text-muted-foreground md:grid-cols-2'>
