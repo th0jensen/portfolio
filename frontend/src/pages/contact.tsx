@@ -137,15 +137,14 @@ export default function Contact() {
   return (
     <section
       id='contact'
-      class='hero-surface relative isolate -mt-16 flex min-h-svh flex-1 items-center overflow-hidden px-5 pt-26 pb-10 sm:px-8 sm:pt-28 sm:pb-12 lg:px-10'
+      class='relative isolate -mt-16 flex min-h-svh flex-1 items-center overflow-hidden pt-26 pb-10 sm:pt-28 sm:pb-12'
       aria-labelledby='contact-title'
     >
       <div class='contact-landscape pointer-events-none absolute inset-0 -z-10' aria-hidden='true'>
         <DotMatrix mode='field' spacing={16} lens={170} fade={0} />
       </div>
 
-      <div class='glass-card mx-auto grid w-full max-w-6xl items-start gap-10 p-6 sm:p-9 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16'>
-        <div aria-hidden='true' class='glass-lens' data-morph-preserve='style data-glass-active' />
+      <div class='mx-auto grid w-full max-w-6xl items-start gap-10 px-5 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16 lg:px-10'>
         <div class='lg:pt-7'>
           <p class='mb-5 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-primary'>
             03 / {loc.nav.contact}

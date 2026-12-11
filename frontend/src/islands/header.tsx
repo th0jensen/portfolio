@@ -160,18 +160,13 @@ export default function Header({ path }: { path: string }) {
 
   return (
     <div ref={mountHeader} class='fixed inset-x-0 top-0 z-50 select-none'>
-      <div
-        aria-hidden='true'
-        data-glass-lens='header'
-        data-morph-preserve='style data-glass-active'
-        data-scrolled={scrolled() ? '' : undefined}
-        class='glass-lens header-lens'
-      />
       <header
         data-site-header
         class={cn(
-          'relative h-16 pb-px transition-shadow duration-200',
-          scrolled() && 'shadow-[0_10px_30px_-24px_hsl(var(--shadow)/0.55)]',
+          'relative h-16 border-b border-border transition-[background-color,box-shadow] duration-200',
+          scrolled()
+            ? 'bg-background/95 shadow-[0_10px_30px_-24px_hsl(var(--shadow)/0.55)] backdrop-blur-sm'
+            : 'bg-background/90 backdrop-blur-sm',
         )}
       >
         <div class='mx-auto flex h-full w-full max-w-7xl items-stretch justify-between px-5 sm:px-8 lg:px-10'>
@@ -275,7 +270,7 @@ export default function Header({ path }: { path: string }) {
           </button>
         </div>
         <span
-          class='scroll-progress pointer-events-none absolute inset-x-0 bottom-0 h-px bg-primary'
+          class='scroll-progress pointer-events-none absolute inset-x-0 -bottom-px h-px bg-primary'
           aria-hidden='true'
         />
       </header>

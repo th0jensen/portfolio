@@ -190,7 +190,7 @@ export default function Home() {
 
   return (
     <>
-      <section class='hero-surface relative isolate -mt-16 overflow-hidden pt-16'>
+      <section class='relative isolate -mt-16 overflow-hidden pt-16'>
         <div class='absolute inset-0 -z-20'>
           <DotMatrix mode='field' spacing={16} lens={170} />
         </div>
@@ -326,16 +326,11 @@ export default function Home() {
           {zedStats.length > 0 && (
             <div
               {...revealStagger}
-              class={`mb-10 grid gap-3 ${zedStatColumns}`}
+              class={`mb-10 grid gap-px border border-border bg-border ${zedStatColumns}`}
             >
               {zedStats.map((stat) => (
                 <div>
-                  <div class='glass-card group h-full p-4 sm:p-6'>
-                    <div
-                      aria-hidden='true'
-                      class='glass-lens'
-                      data-morph-preserve='style data-glass-active'
-                    />
+                  <div class='group h-full bg-card p-4 transition-colors duration-300 hover:bg-muted sm:p-6'>
                     <p class='font-mono text-[0.625rem] uppercase tracking-[0.12em] text-muted-foreground'>
                       {stat.label}
                     </p>
@@ -445,7 +440,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section class='card-landscape py-20 sm:py-28'>
+      <section class='py-20 sm:py-28'>
         <div class='mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10'>
           <SectionHeader
             eyebrow={`03 / ${copy.projects}`}
