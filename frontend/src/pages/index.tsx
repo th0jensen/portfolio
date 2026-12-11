@@ -4,6 +4,7 @@ import DotMatrix from '../components/dot-matrix.tsx';
 import ProjectCard, { TransportCard } from '../components/project-card.tsx';
 import SectionHeader from '../components/section-header.tsx';
 import ZedContribution from '../components/zed-contribution.tsx';
+import { useExperience } from '../lib/experience.ts';
 import { formatCompact } from '../lib/format.ts';
 import Icon from '../lib/icon.tsx';
 import { useLocale } from '../lib/locale.ts';
@@ -99,7 +100,8 @@ const homeCopy = {
 } as const;
 
 export default function Home() {
-  const { data, experience } = useServerData((value) => value);
+  const { data, experience: initialExperience } = useServerData((value) => value);
+  const experience = useExperience(initialExperience);
   const locale = useLocale()();
   const loc = data[locale];
   const name = `${data.about.first_name} ${data.about.last_name}`;

@@ -17,7 +17,10 @@ use axum::{Router, extract::State, routing::get};
 use tower_http::trace::TraceLayer;
 
 use crate::{
-    routes::{api::router, assets, mail, pages},
+    routes::{
+        api::{live_experience, router},
+        assets, mail, pages,
+    },
     state::{AppState, env_filter, headers, metrics_handler},
 };
 
@@ -43,6 +46,7 @@ pub async fn run() {
         .fallback(pages::error_handler)
         .nest_service("/rpc", qubit_service)
         .layer(state.prometheus_layer.as_ref().clone())
+        .route("/api/experience", get(live_experience))
         .route("/api/metrics", get(metrics_handler))
         .layer(TraceLayer::new_for_http())
         .with_state(state);

@@ -4,6 +4,7 @@ import type { ExperienceItem } from '../bindings/index.ts';
 import PageHeader from '../components/page-header.tsx';
 import TransportService from '../components/transport-service.tsx';
 import ZedContribution from '../components/zed-contribution.tsx';
+import { useExperience } from '../lib/experience.ts';
 import { formatCompact } from '../lib/format.ts';
 import Icon from '../lib/icon.tsx';
 import { useLocale } from '../lib/locale.ts';
@@ -36,7 +37,8 @@ function typeLabel(item: ExperienceItem): string {
 }
 
 export default function Experience() {
-  const { data, experience } = useServerData((value) => value);
+  const { data, experience: initialExperience } = useServerData((value) => value);
+  const experience = useExperience(initialExperience);
   const locale = useLocale()();
   const loc = data[locale];
   const copy = pageCopy[locale];
