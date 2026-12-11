@@ -8,25 +8,49 @@ import Icon from '../lib/icon.tsx';
 import { useLocale } from '../lib/locale.ts';
 
 type Props = {
-  project: Project;
+  project: Omit<Project, 'overview' | 'highlights'>;
   index: number;
   featured?: boolean;
   headingLevel?: 2 | 3;
   copy: Work;
 };
 
+export function TransportCard(props: Omit<Props, 'project'>) {
+  const no = useLocale()() === 'no';
+  return (
+    <ProjectCard
+      {...props}
+      project={{
+        slug: 'transport-service',
+        name: 'Transport-Service AS',
+        image_url: '/assets/transport-service.webp',
+        description: no
+          ? 'Jeg har ansvar for arkitektur, utvikling og drift av programvaren Transport-Service AS bruker til logistikk og interne arbeidsflyter.'
+          : 'I design, build, and operate the logistics and internal workflow software at Transport-Service AS.',
+        technologies: {},
+        source_type: 'professional',
+        source_link: '/experience#transport-service',
+      }}
+    />
+  );
+}
+
 export default function ProjectCard(
   { project, index, featured = false, headingLevel = 3, copy }: Props,
 ) {
   const isInternal = project.source_link.startsWith('/');
-  const sourceLabel = project.source_type === 'appstore'
+  const professional = project.source_type === 'professional';
+  const no = useLocale()() === 'no';
+  const sourceLabel = professional
+    ? (no ? 'Arbeidsliv' : 'Professional work')
+    : project.source_type === 'appstore'
     ? 'App Store'
     : project.source_type === 'internal'
     ? 'Portfolio lab'
     : 'GitHub';
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
-  const detailHref = `/projects/${project.slug}`;
-  const detailLabel = useLocale()() === 'no' ? 'prosjektdetaljer' : 'project details';
+  const detailHref = professional ? project.source_link : `/projects/${project.slug}`;
+  const detailLabel = no ? 'prosjektdetaljer' : 'project details';
 
   return (
     <article
@@ -67,6 +91,7 @@ export default function ProjectCard(
           loading={featured ? 'eager' : 'lazy'}
           class={cn(
             'relative z-10 object-contain drop-shadow-[0_18px_30px_hsl(var(--shadow)/0.2)] transition-transform duration-500 ease-out group-hover:scale-[1.035]',
+            professional && 'dark:brightness-175',
             featured ? 'h-44 w-44 sm:h-52 sm:w-52' : 'h-36 w-36',
           )}
         />
@@ -81,7 +106,9 @@ export default function ProjectCard(
         <div class='mb-5 flex items-center justify-between gap-4 whitespace-nowrap font-mono text-[0.6875rem] uppercase tracking-[0.13em] text-muted-foreground'>
           <span>{sourceLabel}</span>
           <span>
-            {project.source_type === 'github'
+            {professional
+              ? (no ? 'Logistikk' : 'Logistics')
+              : project.source_type === 'github'
               ? 'Open source'
               : project.source_type === 'internal'
               ? 'Interactive'
@@ -92,7 +119,11 @@ export default function ProjectCard(
         <Heading
           class={cn(
             'font-bold leading-[1.08] tracking-[-0.035em] text-foreground',
-            featured ? 'text-3xl sm:text-4xl' : 'text-2xl',
+            professional
+              ? 'whitespace-nowrap text-xl xl:text-2xl'
+              : featured
+              ? 'text-3xl sm:text-4xl'
+              : 'text-2xl',
           )}
         >
           <Link
@@ -111,13 +142,15 @@ export default function ProjectCard(
           {project.description}
         </p>
 
-        <div class='mt-7 flex flex-wrap gap-x-4 gap-y-2 border-t border-border pt-5 transition-transform duration-500 ease-(--ease-out) group-hover:translate-x-1'>
-          {Object.keys(project.technologies).map((technology) => (
-            <span class='font-mono text-[0.6875rem] uppercase tracking-widest text-muted-foreground'>
-              {technology}
-            </span>
-          ))}
-        </div>
+        {Object.keys(project.technologies).length > 0 && (
+          <div class='mt-7 flex flex-wrap gap-x-4 gap-y-2 border-t border-border pt-5 transition-transform duration-500 ease-(--ease-out) group-hover:translate-x-1'>
+            {Object.keys(project.technologies).map((technology) => (
+              <span class='font-mono text-[0.6875rem] uppercase tracking-widest text-muted-foreground'>
+                {technology}
+              </span>
+            ))}
+          </div>
+        )}
 
         <Link
           href={project.source_link}

@@ -37,7 +37,7 @@
     },
     "experience": {
       "subtitle": "Selected work",
-      "description": "Selected open-source and personal work in Rust, systems, and native software."
+      "description": "Production logistics software, open-source contributions, and personal projects."
     },
     "theme": { "light": "Light", "dark": "Dark" },
     "contact": {
@@ -84,7 +84,7 @@
     },
     "experience": {
       "subtitle": "Utvalgt arbeid",
-      "description": "Utvalgt åpen kildekode og egne prosjekter innen Rust, systemer og native programvare."
+      "description": "Logistikkprogramvare i drift, bidrag til åpen kildekode og egne prosjekter."
     },
     "theme": { "light": "Lys", "dark": "Mørk" },
     "contact": {
@@ -179,6 +179,17 @@
     }
   ],
   "experience_items": [
+    {
+      "name": "th0jensen/bless",
+      "description": "A mobile-friendly pager that preserves colours in terminal output.",
+      "url": "https://github.com/th0jensen/bless",
+      "stars": 0,
+      "forks": 0,
+      "language": "Rust",
+      "language_color": "#c25a3c",
+      "type": "repo",
+      "downloads": null
+    },
     {
       "name": "th0jensen/automata",
       "description": "A generic cellular automata engine written in Haskell and compiled to WebAssembly for the portfolio lab.",

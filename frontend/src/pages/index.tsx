@@ -1,7 +1,7 @@
 import { Link, LinkButton } from '../components/link.tsx';
 import { ArrowRight, Download, ExternalLink, Play, Star } from 'lucide';
 import DotMatrix from '../components/dot-matrix.tsx';
-import ProjectCard from '../components/project-card.tsx';
+import ProjectCard, { TransportCard } from '../components/project-card.tsx';
 import SectionHeader from '../components/section-header.tsx';
 import ZedContribution from '../components/zed-contribution.tsx';
 import { formatCompact } from '../lib/format.ts';
@@ -21,8 +21,8 @@ const homeCopy = {
     available: 'Open for work',
     zed: 'Zed contributions',
     zedDescription:
-      'Zed Guild member and Gruber Darker maintainer, with contributions in Rust and GPUI.',
-    projects: 'Personal projects',
+      'I contribute Rust and GPUI code as a Zed Guild member and maintain Gruber Darker, a theme with 70k+ downloads.',
+    projects: 'Selected projects',
     projectsDescription: 'Rust, native software, and shipped products.',
     contact: 'Have something worth building?',
     contactLines: ['Have something', 'worth building?'],
@@ -62,8 +62,9 @@ const homeCopy = {
     automata: 'Automata',
     available: 'Åpen for arbeid',
     zed: 'Zed-bidrag',
-    zedDescription: 'Zed Guild-medlem, Gruber Darker-vedlikeholder og bidragsyter i Rust og GPUI.',
-    projects: 'Personlige prosjekter',
+    zedDescription:
+      'Som Zed Guild-medlem bidrar jeg med kode i Rust og GPUI. Jeg vedlikeholder også Gruber Darker, et tema med over 70 000 nedlastinger.',
+    projects: 'Utvalgte prosjekter',
     projectsDescription: 'Rust, native programvare og lanserte produkter.',
     contact: 'Har du noe verdt å bygge?',
     contactLines: ['Har du noe', 'verdt å bygge?'],
@@ -454,9 +455,12 @@ export default function Home() {
 
           {personalProjects.length > 0 && (
             <div {...revealStagger} class='grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3'>
+              <div class='h-full'>
+                <TransportCard index={0} copy={loc.work} />
+              </div>
               {personalProjects.map((project, index) => (
                 <div class='h-full'>
-                  <ProjectCard project={project} index={index} copy={loc.work} />
+                  <ProjectCard project={project} index={index + 1} copy={loc.work} />
                 </div>
               ))}
             </div>
