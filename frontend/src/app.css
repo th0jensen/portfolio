@@ -172,64 +172,6 @@ html.dark {
   min-height: 100dvh;
 }
 
-/* The root canvas paints the area revealed by native pull-down overscroll. */
-html:has(.hero-surface) {
-  background-image: radial-gradient(ellipse at 85% 0%, hsl(var(--primary) / 0.12), transparent 65%);
-  background-attachment: fixed;
-}
-
-@layer components {
-  .glass-card {
-    position: relative;
-    isolation: isolate;
-  }
-}
-
-/* The lens stays behind the content so it never distorts text or controls. */
-.glass-lens {
-  position: absolute;
-  inset: calc(-1 * var(--glass-outset, 0px));
-  z-index: -1;
-  pointer-events: none;
-  background: hsl(var(--background) / var(--glass-tint, 0.4));
-  backdrop-filter: var(--glass-filter, blur(0.8px));
-}
-
-.glass-lens[data-glass-active] {
-  background: transparent;
-}
-
-.header-lens {
-  inset: 0 0 auto;
-  z-index: auto;
-  height: calc(4rem + var(--glass-outset, 0px));
-  --glass-tint: 0.65;
-}
-
-/* The SVG lives outside the lens, but tracks the same theme and scroll state. */
-.glass-tint {
-  flood-color: hsl(var(--background));
-  flood-opacity: 0.4;
-}
-
-/* The rim band covers the refracted content beneath it; the rim light adds over it. */
-.glass-rim {
-  flood-color: hsl(var(--background));
-  flood-opacity: 0.8;
-}
-
-.header-lens[data-scrolled] {
-  --glass-tint: 0.8;
-}
-
-#glass-lens-header .glass-tint {
-  flood-opacity: 0.65;
-}
-
-:root:has(.header-lens[data-scrolled]) #glass-lens-header .glass-tint {
-  flood-opacity: 0.8;
-}
-
 /* Discourage casual saving without disabling context menus site-wide. */
 .protected-asset {
   -webkit-touch-callout: none;
@@ -336,21 +278,16 @@ body:has(.automaton-page) footer {
   );
 }
 
-.card-landscape {
-  background: radial-gradient(ellipse at 18% 42%, hsl(var(--primary) / 0.14), transparent 70%);
+.project-card {
+  box-shadow: inset 0 1px hsl(var(--foreground) / 0.025);
 }
 
 .contact-landscape {
-  /* Leave texture and warm light behind the glass, not an empty clearing. */
-  opacity: 0.85;
-  background: radial-gradient(
-    ellipse at 18% 42%,
-    hsl(var(--primary) / 0.3),
-    transparent 70%
-  );
+  /* A soft rectangular clearing, rather than the home hero's left-hand fade. */
+  opacity: 0.65;
   mask-image:
-    linear-gradient(to right, #000, #0006 12%, #0006 88%, #000),
-    linear-gradient(to bottom, #000, #0006 20%, #0006 80%, #000);
+    linear-gradient(to right, #000, transparent 12%, transparent 88%, #000),
+    linear-gradient(to bottom, #000, transparent 20%, transparent 80%, #000);
 }
 
 .contact-panel {
@@ -474,28 +411,49 @@ html.motion-ready [data-reveal='lines']:not([data-revealed]) .reveal-line > span
   transition: none !important;
 }
 
-/* Pointer-following inner glow, for [data-spotlight]. The glass lens owns the rim. */
+/* Pointer-following border light and inner glow, for [data-spotlight]. */
 .spotlight {
   position: relative;
   isolation: isolate;
 }
 
+.spotlight::before,
 .spotlight::after {
   content: '';
   position: absolute;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.35s ease;
+}
+
+.spotlight::before {
+  inset: -1px;
+  z-index: 2;
+  padding: 1px;
+  background: radial-gradient(
+    18rem circle at var(--mx, -100rem) var(--my, -100rem),
+    hsl(var(--primary) / 0.55),
+    transparent 70%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.spotlight::after {
   inset: 0;
   z-index: -1;
   background: radial-gradient(
     28rem circle at var(--mx, -100rem) var(--my, -100rem),
-    hsl(var(--primary) / 0.07),
+    hsl(var(--primary) / 0.05),
     transparent 60%
   );
 }
 
-.spotlight:hover::after {
+.spotlight:hover::before,
+.spotlight:hover::after,
+.spotlight:focus-within::before {
   opacity: 1;
 }
 

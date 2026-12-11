@@ -4,12 +4,19 @@ use std::{
     time::{Duration, Instant},
 };
 
+use axum::{
+    Json,
+    extract::{Query, State},
+    http::{HeaderValue, header},
+    response::IntoResponse,
+};
 use qubit::{Router, handler};
 use serde::Deserialize;
+use tokio::task::JoinSet;
 
 #[cfg(debug_assertions)]
 use crate::routes::mail;
-use crate::{AppState, types};
+use crate::{AppState, state::ExperienceSnapshot, types};
 
 pub fn router() -> Router<AppState<'static>> {
     let router = Router::new()
@@ -48,6 +55,38 @@ async fn render_input(
     }
 }
 
+#[derive(Deserialize)]
+pub struct ExperienceQuery {
+    since: Option<u64>,
+}
+
+/// Returns the latest experience snapshot, optionally waiting for the next
+/// incremental update while a background refresh is in flight.
+pub async fn live_experience(
+    State(ctx): State<AppState<'static>>,
+    Query(query): Query<ExperienceQuery>,
+) -> impl IntoResponse {
+    let _ = load_experience(&ctx).await;
+    let mut rx = ctx.experience_tx.subscribe();
+    if let Some(since) = query.since {
+        let current = rx.borrow_and_update().clone();
+        if current.version <= since && current.refreshing {
+            let _ = tokio::time::timeout(
+                Duration::from_secs(5),
+                rx.wait_for(|snapshot| {
+                    snapshot.version > since || !snapshot.refreshing
+                }),
+            )
+            .await;
+        }
+    }
+    let snapshot = rx.borrow().clone();
+    (
+        [(header::CACHE_CONTROL, HeaderValue::from_static("no-store"))],
+        Json(snapshot),
+    )
+}
+
 #[handler(query)]
 async fn experience(ctx: AppState<'static>) -> Vec<types::ExperienceItem> {
     load_experience(&ctx).await
@@ -81,28 +120,33 @@ async fn load_experience(
 
     cache.refreshing = true;
     cache.refresh_started_at = Some(Instant::now());
+    let version = cache.version;
     drop(cache);
+
+    ctx.experience_tx.send_replace(ExperienceSnapshot {
+        version,
+        items: items.clone(),
+        refreshing: true,
+    });
 
     let ctx = ctx.clone();
     let previous = items.clone();
     tokio::spawn(async move {
-        let (items, complete) = refresh_experience(&ctx, previous).await;
-        let mut cache = ctx.experience_cache.write().await;
-        if complete {
-            cache.store(items);
-        } else {
-            cache.items = Some(items);
-        }
-        cache.refreshing = false;
+        refresh_experience(&ctx, previous).await;
     });
 
     items
 }
 
+enum RefreshUpdate {
+    Repo(String, Option<GitHubRepoInfo>),
+    ExtensionDownloads(&'static str, Option<i64>),
+}
+
 async fn refresh_experience(
     ctx: &AppState<'static>,
     mut items: Vec<types::ExperienceItem>,
-) -> (Vec<types::ExperienceItem>, bool) {
+) {
     tracing::info!("fetching experience data");
     let client = &ctx.experience_client;
 
@@ -116,42 +160,88 @@ async fn refresh_experience(
             .collect()
     };
 
-    let handles: Vec<_> = unique_repos
-        .iter()
-        .map(|repo| {
-            tokio::spawn(fetch_repo_info(
-                ctx.github_api_key.clone(),
-                client.clone(),
-                repo.clone(),
-            ))
-        })
-        .collect();
+    let mut set = JoinSet::new();
+    for repo in &unique_repos {
+        let api_key = ctx.github_api_key.clone();
+        let client = client.clone();
+        let repo = repo.clone();
+        set.spawn(async move {
+            let (repo, info) = fetch_repo_info(api_key, client, repo).await;
+            RefreshUpdate::Repo(repo, info)
+        });
+    }
+    {
+        let client = client.clone();
+        set.spawn(async move {
+            let downloads =
+                fetch_extension_downloads(&client, "gruber-darker").await;
+            RefreshUpdate::ExtensionDownloads("gruber-darker", downloads)
+        });
+    }
 
-    let (gruber_dl, repo_info) = tokio::join!(
-        fetch_extension_downloads(client, "gruber-darker"),
-        async {
-            let mut info: HashMap<String, GitHubRepoInfo> = HashMap::new();
-            for handle in handles {
-                if let Ok((repo, Some(repo_info))) = handle.await {
-                    info.insert(repo, repo_info);
+    let mut fetched_repos = 0usize;
+    let mut fetched_gruber = false;
+
+    while let Some(result) = set.join_next().await {
+        let Ok(update) = result else {
+            continue;
+        };
+        let mut changed = false;
+        match update {
+            RefreshUpdate::Repo(repo, Some(info)) => {
+                fetched_repos += 1;
+                for item in &mut items {
+                    if item.name == repo {
+                        item.stars = info.stargazers_count;
+                        item.forks = info.forks_count;
+                        changed = true;
+                    }
                 }
             }
-            info
+            RefreshUpdate::ExtensionDownloads(id, Some(downloads)) => {
+                fetched_gruber = true;
+                for item in &mut items {
+                    if item.zed_extension_id.as_deref() == Some(id) {
+                        item.downloads = Some(downloads);
+                        changed = true;
+                    }
+                }
+            }
+            RefreshUpdate::Repo(_, None)
+            | RefreshUpdate::ExtensionDownloads(_, None) => {}
         }
-    );
 
-    for item in &mut items {
-        if let Some(info) = repo_info.get(&item.name) {
-            item.stars = info.stargazers_count;
-            item.forks = info.forks_count;
-        }
-        if item.zed_extension_id.as_deref() == Some("gruber-darker") {
-            item.downloads = gruber_dl.or(item.downloads);
+        if changed {
+            let mut cache = ctx.experience_cache.write().await;
+            cache.version += 1;
+            cache.items = Some(items.clone());
+            let version = cache.version;
+            drop(cache);
+            ctx.experience_tx.send_replace(ExperienceSnapshot {
+                version,
+                items: items.clone(),
+                refreshing: true,
+            });
         }
     }
 
-    let complete = repo_info.len() == unique_repos.len() && gruber_dl.is_some();
-    (items, complete)
+    let complete = fetched_repos == unique_repos.len() && fetched_gruber;
+    let mut cache = ctx.experience_cache.write().await;
+    if complete {
+        cache.store(items.clone());
+    } else {
+        cache.version += 1;
+        cache.items = Some(items.clone());
+    }
+    cache.refreshing = false;
+    let version = cache.version;
+    drop(cache);
+
+    ctx.experience_tx.send_replace(ExperienceSnapshot {
+        version,
+        items,
+        refreshing: false,
+    });
 }
 
 #[derive(Deserialize)]
@@ -399,6 +489,66 @@ mod tests {
             empty.data.into_iter().next().map(|e| e.download_count),
             None
         );
+    }
+
+    #[tokio::test]
+    async fn live_experience_wakes_when_refresh_publishes_an_update() {
+        use axum::{
+            body::{Body, to_bytes},
+            http::{Request, StatusCode},
+            routing::get,
+        };
+        use tower::ServiceExt;
+
+        let state = test_state().await;
+        {
+            let mut cache = state.experience_cache.write().await;
+            cache.refreshing = true;
+            cache.refresh_started_at = Some(Instant::now());
+            cache.version = 1;
+        }
+        state.experience_tx.send_replace(ExperienceSnapshot {
+            version: 1,
+            items: vec![item("live/repo", 0)],
+            refreshing: true,
+        });
+
+        let app = axum::Router::new()
+            .route("/api/experience", get(live_experience))
+            .with_state(state.clone());
+
+        let waiter = tokio::spawn(async move {
+            let request = Request::get("/api/experience?since=1")
+                .body(Body::empty())
+                .unwrap();
+            app.oneshot(request).await.unwrap()
+        });
+
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        state.experience_tx.send_replace(ExperienceSnapshot {
+            version: 2,
+            items: vec![item("live/repo", 42)],
+            refreshing: false,
+        });
+
+        let response = tokio::time::timeout(Duration::from_secs(1), waiter)
+            .await
+            .expect("live_experience did not wake on update")
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        assert_eq!(
+            response
+                .headers()
+                .get(header::CACHE_CONTROL)
+                .and_then(|value| value.to_str().ok()),
+            Some("no-store")
+        );
+
+        let bytes = to_bytes(response.into_body(), 1024 * 1024).await.unwrap();
+        let body: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(body["version"], 2);
+        assert_eq!(body["refreshing"], false);
+        assert_eq!(body["items"][0]["stars"], 42);
     }
 
     #[tokio::test]

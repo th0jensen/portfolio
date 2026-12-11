@@ -15,7 +15,8 @@ use derivative::Derivative;
 
 use http::{HeaderValue, header};
 use resend_rs::Resend;
-use tokio::sync::RwLock;
+use serde::Serialize;
+use tokio::sync::{RwLock, watch};
 use tower::{
     ServiceBuilder,
     layer::util::{Identity, Stack},
@@ -31,9 +32,17 @@ use crate::{
     util::get_env_key,
 };
 
+#[derive(Clone, Debug, Serialize)]
+pub(crate) struct ExperienceSnapshot {
+    pub(crate) version: u64,
+    pub(crate) items: Vec<ExperienceItem>,
+    pub(crate) refreshing: bool,
+}
+
 #[derive(Clone, Debug)]
 pub(crate) struct ExperienceCache {
     pub(crate) items: Option<Vec<ExperienceItem>>,
+    pub(crate) version: u64,
     pub(crate) updated_at: Option<Instant>,
     pub(crate) refresh_started_at: Option<Instant>,
     pub(crate) refreshing: bool,
@@ -43,6 +52,7 @@ impl ExperienceCache {
     pub(crate) fn new() -> Self {
         Self {
             items: None,
+            version: 0,
             updated_at: None,
             refresh_started_at: None,
             refreshing: false,
@@ -58,6 +68,7 @@ impl ExperienceCache {
     }
 
     pub(crate) fn store(&mut self, items: Vec<ExperienceItem>) {
+        self.version += 1;
         self.items = Some(items);
         self.updated_at = Some(Instant::now());
     }
@@ -73,6 +84,7 @@ pub struct AppState<'a> {
     pub(crate) bucket: Arc<String>,
     pub(crate) resend_client: Arc<Resend>,
     pub(crate) experience_cache: Arc<RwLock<ExperienceCache>>,
+    pub(crate) experience_tx: watch::Sender<ExperienceSnapshot>,
     pub(crate) experience_client: reqwest::Client,
     pub(crate) github_api_key: Arc<String>,
     pub(crate) contact_mail: Arc<String>,
@@ -93,6 +105,13 @@ impl<'a> AppState<'a> {
         let s3 = Arc::new(Self::create_s3_client().await);
         let bucket = Arc::new(get_env_key("BUCKET_NAME"));
 
+        let data = Arc::new(Data::get());
+        let (experience_tx, _) = watch::channel(ExperienceSnapshot {
+            version: 0,
+            items: data.experience_items.clone(),
+            refreshing: false,
+        });
+
         Self {
             s3,
             bucket,
@@ -105,11 +124,12 @@ impl<'a> AppState<'a> {
             ),
             resend_client: Arc::new(Self::create_resend_client()),
             experience_cache: Arc::new(RwLock::new(ExperienceCache::new())),
+            experience_tx,
             experience_client: Self::create_experience_client(),
             github_api_key: Arc::new(get_env_key("GITHUB_API_KEY")),
             contact_mail: Arc::new(get_env_key("CONTACT_MAIL")),
             sender_mail: Arc::new(get_env_key("SENDER_MAIL")),
-            data: Arc::new(Data::get()),
+            data,
             font_css: Arc::new(Self::font_css()),
             dist_dir: Arc::new(get_env_key("DIST_DIR")),
             static_dir: Arc::new(get_env_key("STATIC_DIR")),
@@ -192,17 +212,25 @@ impl AppState<'static> {
             .load()
             .await;
 
+        let data = Arc::new(Data::get());
+        let (experience_tx, _) = watch::channel(ExperienceSnapshot {
+            version: 0,
+            items: data.experience_items.clone(),
+            refreshing: false,
+        });
+
         Self {
             renderer: Arc::new(renderer),
             s3: Arc::new(Client::new(&s3_config)),
             bucket: Arc::new("test-bucket".to_owned()),
             resend_client: Arc::new(Resend::new("test-key")),
             experience_cache: Arc::new(RwLock::new(ExperienceCache::new())),
+            experience_tx,
             experience_client: Self::create_experience_client(),
             github_api_key: Arc::new("test-key".to_owned()),
             contact_mail: Arc::new("contact@example.com".to_owned()),
             sender_mail: Arc::new("sender@example.com".to_owned()),
-            data: Arc::new(Data::get()),
+            data,
             font_css: Arc::new(font_css.to_owned()),
             dist_dir: Arc::new("dist".to_owned()),
             static_dir: Arc::new("static".to_owned()),
