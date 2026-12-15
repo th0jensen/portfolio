@@ -4,7 +4,7 @@
 #
 
 app = 'thojensen'
-primary_region = 'arn'
+primary_region = 'ams'
 
 [env]
   STATIC_DIR = "/app/static"
