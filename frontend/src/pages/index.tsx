@@ -122,7 +122,7 @@ export default function Home() {
   const extensionDownloads = Number(extensionItem?.downloads ?? 0);
   const zedStars = Number(prItems[0]?.stars ?? 0);
 
-  const personalProjects = data.projects.filter((project) => !project.featured);
+  const personalProjects = data.projects.filter((project) => !project.featured).slice(0, 4);
 
   const zedStats = [
     {
@@ -460,6 +460,27 @@ export default function Home() {
                   <ProjectCard project={project} index={index + 1} copy={loc.work} />
                 </div>
               ))}
+              <Link
+                href='/projects'
+                data-spotlight
+                class='spotlight group relative isolate flex min-h-60 flex-col justify-between overflow-hidden border border-border bg-project-surface p-5 text-foreground no-underline transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-ring'
+              >
+                <DotMatrix mode='field' spacing={10} fade={0} lens={110} class='-z-10 opacity-35' />
+                <span
+                  aria-hidden='true'
+                  class='font-mono text-[0.6875rem] tracking-[0.16em] text-muted-foreground'
+                >
+                  /0{personalProjects.length + 2}
+                </span>
+                <span class='flex items-center justify-between gap-3 p-3 text-3xl font-bold tracking-[-0.035em]'>
+                  {locale === 'no' ? 'Vis alle' : 'Show all'}
+                  <Icon
+                    node={ArrowRight}
+                    size={40}
+                    class='text-primary transition-transform group-hover:translate-x-1'
+                  />
+                </span>
+              </Link>
             </div>
           )}
         </div>
