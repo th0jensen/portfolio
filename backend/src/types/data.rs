@@ -293,6 +293,8 @@ pub struct Project {
     pub source_link: String,
     #[ts(optional)]
     pub featured: Option<bool>,
+    #[ts(optional)]
+    pub version: Option<String>,
 }
 
 #[derive(ts_rs::TS, Clone, Serialize, Deserialize, Debug)]

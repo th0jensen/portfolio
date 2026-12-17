@@ -36,7 +36,67 @@ pub fn router() -> Router<AppState<'static>> {
 #[handler(query)]
 async fn data(ctx: AppState<'static>) -> types::Data {
     tracing::debug!("serving data");
-    (*ctx.data).clone()
+    let mut portfolio = (*ctx.data).clone();
+    if let Some(app) = portfolio
+        .projects
+        .iter_mut()
+        .find(|p| p.slug == "appleosophy")
+    {
+        app.version = ctx.appleosophy_version.borrow().clone();
+    }
+    portfolio
+}
+
+#[derive(Deserialize)]
+struct AppStoreLookup {
+    results: Vec<AppStoreRelease>,
+}
+
+#[derive(Deserialize)]
+struct AppStoreRelease {
+    version: String,
+}
+
+async fn appleosophy_release(client: &reqwest::Client) -> Option<String> {
+    let lookup = client
+        .get("https://itunes.apple.com/lookup?id=1635844078&country=us")
+        .send()
+        .await
+        .ok()?
+        .error_for_status()
+        .ok()?
+        .json::<AppStoreLookup>()
+        .await
+        .ok()?;
+    let version = lookup.results.into_iter().next()?.version;
+    (!version.trim().is_empty()).then_some(version)
+}
+
+// Keep Apple off the render path and retain the last release during outages.
+pub(crate) async fn refresh_appleosophy(
+    client: reqwest::Client,
+    version: tokio::sync::watch::Sender<Option<String>>,
+) {
+    loop {
+        let delay = match appleosophy_release(&client).await {
+            Some(release) => {
+                if version.send(Some(release)).is_err() {
+                    return;
+                }
+                Duration::from_secs(6 * 60 * 60)
+            }
+            None => {
+                tracing::warn!(
+                    "failed to refresh Appleosophy App Store version"
+                );
+                Duration::from_secs(300)
+            }
+        };
+        tokio::select! {
+            _ = version.closed() => return,
+            _ = tokio::time::sleep(delay) => {}
+        }
+    }
 }
 
 // this is here purely to generate ts bindings

@@ -163,19 +163,39 @@
       "image_url": "/static/images/appleosophy.webp",
       "technologies": {
         "Swift": "#F05138",
-        "Objective-C": "#007AFF",
         "SwiftUI": "#F05138",
-        "WordPress": "#21759B"
+        "App Intents": "#007AFF",
+        "Core Spotlight": "#5856D6"
       },
       "description": "My first shipped product: an iOS app taken from idea to App Store release.",
-      "overview": "Appleosophy is an iOS app built in Swift and SwiftUI, with some Objective-C, backed by a WordPress content source. It was the first project taken all the way from an idea to a published release on the App Store: designing the app, connecting it to a backend, and going through the App Store submission and review process end to end.",
+      "overview": "Appleosophy was the first app I took from an idea to the App Store. I built the reading experience in SwiftUI and made articles discoverable beyond the app through Spotlight and Shortcuts.",
       "highlights": [
-        "Native iOS app in Swift, SwiftUI, and Objective-C",
-        "WordPress-backed content",
-        "Shipped and published on the App Store"
+        "Built a native news reader with Swift and SwiftUI",
+        "Indexed articles for system-wide search with Core Spotlight",
+        "Used App Intents to let readers find and open articles from Shortcuts"
       ],
       "source_type": "appstore",
       "source_link": "https://apps.apple.com/us/app/appleosophy/id1635844078"
+    },
+    {
+      "slug": "crust-snake",
+      "name": "crust_snake",
+      "image_url": "/assets/crust-snake.svg",
+      "technologies": {
+        "Rust": "#CE422B",
+        "no_std": "#64748B",
+        "C FFI": "#007AFF",
+        "raylib": "#22C55E"
+      },
+      "description": "I built Snake without Rust’s standard library, writing my own dynamic array and calling raylib directly from Rust.",
+      "overview": "How much of a game can I build without Rust’s standard library? For crust_snake, I started at the C entry point, wrote bindings to libc and raylib, and built the game loop around keyboard input and a grid of cells.",
+      "highlights": [
+        "Started the game through a C entry point with no_std and no_main",
+        "Managed the growing snake’s cells in a custom dynamic array",
+        "Wrote bindings to raylib for drawing and keyboard input"
+      ],
+      "source_type": "github",
+      "source_link": "https://github.com/th0jensen/crust_snake"
     }
   ],
   "experience_items": [

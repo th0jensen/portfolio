@@ -44,7 +44,7 @@ export default function ProjectCard(
   const sourceLabel = professional
     ? (no ? 'Arbeidsliv' : 'Professional work')
     : project.source_type === 'appstore'
-    ? 'App Store'
+    ? project.version ? `App Store / ${project.version}` : 'App Store'
     : project.source_type === 'internal'
     ? 'Portfolio lab'
     : 'GitHub';
@@ -90,7 +90,7 @@ export default function ProjectCard(
           loading={featured ? 'eager' : 'lazy'}
           class={cn(
             'relative z-10 object-contain drop-shadow-[0_18px_30px_hsl(var(--shadow)/0.2)] transition-transform duration-500 ease-out group-hover:scale-[1.035]',
-            professional && 'dark:brightness-175',
+            professional && 'rounded-2xl bg-white p-2',
             featured ? 'h-44 w-44 sm:h-52 sm:w-52' : 'h-36 w-36',
           )}
         />
@@ -102,7 +102,7 @@ export default function ProjectCard(
           featured && 'lg:justify-center lg:p-12',
         )}
       >
-        <div class='mb-5 flex items-center justify-between gap-4 whitespace-nowrap font-mono text-[0.6875rem] uppercase tracking-[0.13em] text-muted-foreground'>
+        <div class='mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 whitespace-nowrap font-mono text-[0.6875rem] uppercase tracking-[0.13em] text-muted-foreground'>
           <span>{sourceLabel}</span>
           <span>
             {professional
