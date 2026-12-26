@@ -1,6 +1,6 @@
 /* eslint-disable */
-// @ts-nocheck
-/*    @@@@@@@@@@@@@ & ###############
+/*
+      @@@@@@@@@@@@@ & ###############
    @@@@@@@@@@@@@@ &&& ###############
  @@@@@@@@@@@@@@ &&&&& ###############
 ############### &&&&& ###############
@@ -8,30 +8,144 @@
 ############### &&&&& ###############
 ############### &&&&& @@@@@@@@@@@@@@
 ############### && @@@@@@@@@@@@@@
-############### & @@@@@@@@@@@@@    */
+############### & @@@@@@@@@@@@@
 
-import type { Locale } from "./Locale.ts";
-import type { ExperienceItem } from "./ExperienceItem.ts";
-import type { About } from "./About.ts";
-import type { Project } from "./Project.ts";
-import type { LocaleData } from "./LocaleData.ts";
-import type { Data } from "./Data.ts";
+*/
 import type { Query } from "@qubit-rs/client";
-import type { RenderOutput } from "./RenderOutput.ts";
-import type { Head } from "./Head.ts";
-import type { Assets } from "./Assets.ts";
-import type { RenderInput } from "./RenderInput.ts";
-
-export type { Locale } from "./Locale.ts";
-export type { ExperienceItem } from "./ExperienceItem.ts";
-export type { About } from "./About.ts";
-export type { Project } from "./Project.ts";
-export type { LocaleData } from "./LocaleData.ts";
-export type { Data } from "./Data.ts";
-export type { Query } from "@qubit-rs/client";
-export type { RenderOutput } from "./RenderOutput.ts";
-export type { Head } from "./Head.ts";
-export type { Assets } from "./Assets.ts";
-export type { RenderInput } from "./RenderInput.ts";
-
-export type QubitServer = { data: Query<[], Data>, experience: Query<[], Array<ExperienceItem>>, render_input: Query<[input: RenderInput, ], RenderOutput> };
+export type About = { first_name: string; last_name: string; birthday: string };
+export type ApiResponse = { ok: boolean; message: string };
+export type Assets = { css: string; js: string };
+export type Buttons = {
+  github: SocialButton;
+  linkedin: SocialButton;
+  resume: string;
+};
+export type Contact = { full_name: string; email: string; content: string };
+export type Data = {
+  en: LocaleData;
+  no: LocaleData;
+  about: About;
+  projects: Array<Project>;
+  experience_items: Array<ExperienceItem>;
+  locales: Array<Locale>;
+};
+export type EmailPayload = {
+  full_name: string;
+  email: string;
+  content: string;
+};
+export type Experience = { subtitle: string; description: string };
+export type ExperienceItem = {
+  name: string;
+  description: string;
+  url: string;
+  stars: bigint;
+  forks: bigint;
+  language: string;
+  language_color: string;
+  type: string;
+  downloads: bigint | null;
+  pr_number?: bigint;
+  pr_state?: string;
+  additions?: bigint;
+  deletions?: bigint;
+  zed_extension_url?: string;
+  github_url?: string;
+  featured?: boolean;
+};
+export type Head = {
+  title: string;
+  description: string;
+  /**
+   * Absolute production URL for this route; also used as `og:url`.
+   */
+  canonical: string;
+  robots: string;
+  og: OpenGraph;
+  structured_data: StructuredData;
+};
+export type Hero = {
+  role: string;
+  description: string;
+  currently_building: string;
+  now_playing: string;
+  by: string;
+  explore_work: string;
+};
+export type Locale = { code: string; label: string; flag: string };
+export type LocaleData = {
+  meta: Meta;
+  nav: Nav;
+  hero: Hero;
+  buttons: Buttons;
+  work: Work;
+  experience: Experience;
+  theme: Theme;
+  contact: Contact;
+};
+export type Meta = { description: string };
+export type Nav = {
+  about: string;
+  work: string;
+  experience: string;
+  contact: string;
+  open_menu: string;
+  close_menu: string;
+};
+export type OpenGraph = {
+  type: string;
+  site_name: string;
+  locale: string;
+  /**
+   * Listed in the order crawlers should try them. Some scrapers only
+   * ever look at the first `og:image` tag, so the most universally
+   * decodable format belongs first, with nicer/smaller formats after
+   * as an upgrade for crawlers that support them.
+   */
+  images: Array<OpenGraphImage>;
+};
+export type OpenGraphImage = {
+  url: string;
+  alt: string;
+  mime: string;
+  width: number;
+  height: number;
+};
+export type Project = {
+  slug: string;
+  name: string;
+  image_url: string;
+  technologies: { [key in string]: string };
+  description: string;
+  overview: string;
+  highlights: Array<string>;
+  source_type: string;
+  source_link: string;
+  featured?: boolean;
+};
+export type RenderInput = {
+  id: number;
+  url: string;
+  rpc_origin: string;
+  assets: Assets;
+  head: Head;
+};
+export type RenderOutput = {
+  id: number;
+  status: number;
+  html: string | null;
+  error: string | null;
+  headers: { [key in string]: string };
+};
+export type SocialButton = { label: string; url: string };
+export type StructuredData = "none" | "person";
+export type Theme = { light: string; dark: string };
+export type Work = {
+  subtitle: string;
+  visit_project: string;
+  download_app_store: string;
+};
+export type QubitServer = {
+  data: Query<[], Data>;
+  experience: Query<[], Array<ExperienceItem>>;
+};

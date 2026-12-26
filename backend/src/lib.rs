@@ -37,7 +37,9 @@ pub async fn run() {
         .init();
 
     let state = AppState::new().await;
-    let (qubit_service, qubit_handle) = router().to_service(state.clone());
+    let (qubit_service, qubit_handle) =
+        router().as_rpc(state.clone()).into_service();
+    let _qubit_guard = qubit::ShutdownGuard::new(qubit_handle);
     let page_router = pages::router().route_layer(headers());
     let app: Router = Router::new()
         .merge(assets::router(State(&state)))
@@ -61,5 +63,4 @@ pub async fn run() {
     )
     .await
     .unwrap();
-    qubit_handle.stop().unwrap();
 }

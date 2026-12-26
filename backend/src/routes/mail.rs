@@ -1,5 +1,3 @@
-#[cfg(debug_assertions)]
-use std::path::Path;
 use std::{sync::LazyLock, time::Duration};
 
 use axum::{
@@ -16,22 +14,22 @@ use tower_governor::{
     GovernorError, GovernorLayer, governor::GovernorConfigBuilder,
     key_extractor::SmartIpKeyExtractor,
 };
-#[cfg(debug_assertions)]
-use ts_rs::TS;
 
 use crate::AppState;
 
 const EMAIL_RATE_LIMIT_PERIOD: Duration = Duration::from_secs(30);
 const EMAIL_RATE_LIMIT_BURST: u32 = 1;
 
-#[derive(ts_rs::TS, Debug, Deserialize, Serialize)]
+#[qubit::ts]
+#[derive(Debug, Deserialize, Serialize)]
 pub struct EmailPayload {
     full_name: String,
     email: String,
     content: String,
 }
 
-#[derive(ts_rs::TS, Clone, Serialize)]
+#[qubit::ts]
+#[derive(Clone, Serialize)]
 pub struct ApiResponse {
     pub ok: bool,
     pub message: String,
@@ -55,12 +53,6 @@ pub fn router() -> Router<AppState<'static>> {
     Router::new().route("/contact", post(dispatch_email)).layer(
         GovernorLayer::new(governor).error_handler(rate_limited_response),
     )
-}
-
-#[cfg(debug_assertions)]
-pub(crate) fn write_bindings_to_dir(out_dir: &Path) {
-    EmailPayload::export_all_to(out_dir).unwrap();
-    ApiResponse::export_all_to(out_dir).unwrap();
 }
 
 async fn dispatch_email(
