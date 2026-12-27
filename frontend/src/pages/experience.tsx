@@ -1,6 +1,6 @@
 import { Link } from '../components/link.tsx';
 import { ArrowUpRight, GitFork, Star } from 'lucide';
-import type { ExperienceItem } from '../bindings/index.ts';
+import type { RpcExperienceItem as ExperienceItem } from '../lib/rpc.ts';
 import PageHeader from '../components/page-header.tsx';
 import TransportService from '../components/transport-service.tsx';
 import ZedContribution from '../components/zed-contribution.tsx';

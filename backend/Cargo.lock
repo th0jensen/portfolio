@@ -1332,7 +1332,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1930,7 +1930,7 @@ dependencies = [
  "libc",
  "percent-encoding",
  "pin-project-lite",
- "socket2 0.5.10",
+ "socket2 0.6.3",
  "tokio",
  "tower-service",
  "tracing",
@@ -2807,9 +2807,10 @@ dependencies = [
 [[package]]
 name = "qubit"
 version = "1.0.0-beta.3"
-source = "git+https://github.com/th0jensen/qubit?branch=integration%2Fextensions#88d2ed14a0653d41a2f456965d22e9306ee02f82"
+source = "git+https://github.com/th0jensen/qubit?branch=integration%2Fextensions#6cbac1cdc5d04d387b7cfc7beac0dff9c832bd08"
 dependencies = [
  "axum",
+ "base64",
  "derive_more",
  "dprint-plugin-typescript",
  "futures",
@@ -2823,7 +2824,6 @@ dependencies = [
  "qubit-macros",
  "serde",
  "serde_json",
- "serde_qs",
  "soketto",
  "thiserror 2.0.18",
  "tokio",
@@ -2833,6 +2833,7 @@ dependencies = [
  "trait-variant",
  "ts-rs",
  "typeid",
+ "unicode-id-start",
  "urlencoding",
  "wasm-bindgen-futures",
 ]
@@ -2840,10 +2841,12 @@ dependencies = [
 [[package]]
 name = "qubit-macros"
 version = "1.0.0-beta.1"
-source = "git+https://github.com/th0jensen/qubit?branch=integration%2Fextensions#88d2ed14a0653d41a2f456965d22e9306ee02f82"
+source = "git+https://github.com/th0jensen/qubit?branch=integration%2Fextensions#6cbac1cdc5d04d387b7cfc7beac0dff9c832bd08"
 dependencies = [
  "proc-macro2",
  "quote",
+ "serde_derive_internals",
+ "serde_json",
  "syn 2.0.117",
  "thiserror 2.0.18",
  "ts-rs-macros 11.1.0",
@@ -2862,7 +2865,7 @@ dependencies = [
  "quinn-udp",
  "rustc-hash",
  "rustls 0.23.38",
- "socket2 0.5.10",
+ "socket2 0.6.3",
  "thiserror 2.0.18",
  "tokio",
  "tracing",
@@ -2899,7 +2902,7 @@ dependencies = [
  "cfg_aliases",
  "libc",
  "once_cell",
- "socket2 0.5.10",
+ "socket2 0.6.3",
  "tracing",
  "windows-sys 0.52.0",
 ]
@@ -3218,7 +3221,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3415,6 +3418,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "serde_derive_internals"
+version = "0.30.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f852137cce035d6a4df67ccce505ff6b3e9fd3a10e3e52b24dc71e650bb1a9bd"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
+]
+
+[[package]]
 name = "serde_json"
 version = "1.0.149"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3436,17 +3450,6 @@ dependencies = [
  "itoa",
  "serde",
  "serde_core",
-]
-
-[[package]]
-name = "serde_qs"
-version = "0.13.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cd34f36fe4c5ba9654417139a9b3a20d2e1de6012ee678ad14d240c22c78d8d6"
-dependencies = [
- "percent-encoding",
- "serde",
- "thiserror 1.0.69",
 ]
 
 [[package]]
@@ -3884,7 +3887,7 @@ dependencies = [
  "getrandom 0.4.2",
  "once_cell",
  "rustix",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -4582,7 +4585,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

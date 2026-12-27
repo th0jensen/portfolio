@@ -1,5 +1,5 @@
 import { atom, type AtomHandle } from 'ilha';
-import type { ExperienceItem } from '../bindings/index.ts';
+import type { RpcExperienceItem as ExperienceItem } from './rpc.ts';
 
 type ExperienceSnapshot = {
   version: number;

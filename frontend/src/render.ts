@@ -1,7 +1,8 @@
 import { build_client, http } from '@qubit-rs/client';
 import { renderHeadToString } from 'void/pages-head';
 import type { HeadDescriptor } from 'void/pages-head';
-import type { Data, QubitServer, RenderInput, RenderOutput } from './bindings/index.ts';
+import type { QubitServer, RenderInput, RenderOutput } from './bindings/index.ts';
+import type { RpcData } from './lib/rpc.ts';
 import { pages, renderPage } from './pages.ts';
 import { setServerData } from './lib/server-data.ts';
 
@@ -49,7 +50,7 @@ export async function render(input: RenderInput): Promise<RenderOutput> {
   };
 }
 
-function pageHead({ assets, head }: RenderInput, data: Data): HeadDescriptor {
+function pageHead({ assets, head }: RenderInput, data: RpcData): HeadDescriptor {
   const { og } = head;
   const primaryImage = og.images[0];
   const twitterCard = primaryImage.width >= 1200 && primaryImage.width > primaryImage.height
@@ -112,7 +113,7 @@ function pageHead({ assets, head }: RenderInput, data: Data): HeadDescriptor {
   };
 }
 
-function personJson(head: RenderInput['head'], data: Data): string {
+function personJson(head: RenderInput['head'], data: RpcData): string {
   const { about, en } = data;
   return JSON.stringify({
     '@context': 'https://schema.org',
