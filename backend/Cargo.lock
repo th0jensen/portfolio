@@ -2807,7 +2807,7 @@ dependencies = [
 [[package]]
 name = "qubit"
 version = "1.0.0-beta.3"
-source = "git+https://github.com/th0jensen/qubit?branch=integration%2Fextensions#ed46a3ee8d8eae9fa6949c873102121f90a04a2b"
+source = "git+https://github.com/th0jensen/qubit?branch=split%2Fcore-unary#f61d0674b1fb350bed8526c3e1373d8aff1061a9"
 dependencies = [
  "axum",
  "base64",
@@ -2841,7 +2841,7 @@ dependencies = [
 [[package]]
 name = "qubit-macros"
 version = "1.0.0-beta.1"
-source = "git+https://github.com/th0jensen/qubit?branch=integration%2Fextensions#ed46a3ee8d8eae9fa6949c873102121f90a04a2b"
+source = "git+https://github.com/th0jensen/qubit?branch=split%2Fcore-unary#f61d0674b1fb350bed8526c3e1373d8aff1061a9"
 dependencies = [
  "proc-macro2",
  "quote",
