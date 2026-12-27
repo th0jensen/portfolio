@@ -1,45 +1,48 @@
 // @ts-self-types="./types.d.ts"
 // src/jsonrpc/index.ts
-import { LosslessNumber, compareNumber, isInteger, parse } from "lossless-json";
-var subscription_rpc = /* @__PURE__ */ Symbol.for("@qubit-rs/client/subscription-rpc");
+import { LosslessNumber, isInteger, isLosslessNumber, parse, stringify } from "lossless-json";
 function encode_request(value) {
-  const { rawJSON } = JSON;
-  const numbers = [];
-  const json = JSON.stringify(value, (_, item) => {
-    let n = item;
-    if (item !== null && typeof item === "object" && !Array.isArray(item)) {
-      try {
-        Number.prototype.valueOf.call(item);
-      } catch {
-        try {
-          n = BigInt.prototype.valueOf.call(item);
-        } catch {
-          return item;
-        }
-      }
-      if (n === item) n = +item;
+  const text = stringify(value, (_, item) => {
+    if (typeof item === "number" && (!Number.isFinite(item) || Number.isInteger(item) && !Number.isSafeInteger(item))) {
+      throw new TypeError("Expected a finite number; use bigint for unsafe integers");
     }
-    let digits;
-    if (typeof n === "bigint") digits = String(n);
-    else if (typeof n === "number") {
-      if (!Number.isFinite(n)) throw new TypeError("RPC number arguments must be finite");
-      if (n === 0 && !rawJSON) digits = "0";
-      else if (Number.isInteger(n) && !Number.isSafeInteger(n)) digits = n.toExponential();
-      else return n;
-    } else return n;
-    if (rawJSON) return rawJSON(digits);
-    numbers.push(digits);
-    return 0;
+    if (typeof item === "function" || typeof item === "symbol") {
+      throw new TypeError("Expected JSON data");
+    }
+    if (item && typeof item === "object") {
+      const proto = Object.getPrototypeOf(item);
+      if (isLosslessNumber(item) || typeof item.toJSON === "function" || !Array.isArray(item) && proto !== null && Object.getPrototypeOf(proto) !== null) {
+        throw new TypeError("Expected plain JSON data or primitive bigint");
+      }
+    }
+    return item;
   });
-  if (json === void 0) throw new TypeError("RPC arguments must be JSON serializable");
-  if (!numbers.length) return json;
-  let index = 0;
-  return json.replace(/"(?:[^"\\]|\\.)*"|-?\d[\d.eE+-]*/g, (token) => {
-    if (token !== "0") return token;
-    const digits = numbers[index++];
-    if (digits === void 0) throw new TypeError("Unexpected zero in RPC arguments");
-    return digits;
+  if (text === void 0) throw new TypeError("Expected JSON data");
+  return text;
+}
+function tokens(text) {
+  return parse(text, null, {
+    onDuplicateKey: ({ newValue }) => newValue,
+    parseNumber(token) {
+      if (!isInteger(token)) return new LosslessNumber(token);
+      const n = Number(token);
+      return Number.isSafeInteger(n) ? n : BigInt(token);
+    }
   });
+}
+function payload(value) {
+  if (value instanceof LosslessNumber) {
+    const n = Number(value.value);
+    if (!Number.isFinite(n)) throw new RangeError("Expected a finite JSON number");
+    return n;
+  }
+  if (value && typeof value === "object") {
+    for (const key of Object.keys(value)) value[key] = payload(value[key]);
+  }
+  return value;
+}
+function parse_json(text) {
+  return payload(tokens(text));
 }
 function create_payload(id, method, params) {
   return {
@@ -49,736 +52,449 @@ function create_payload(id, method, params) {
     params
   };
 }
-var rounded_fields = new Map(
-  ["id", "code", "subscription", "result", "close_stream", "count"].map((key) => [key, /* @__PURE__ */ new WeakSet()])
-);
-function parse_json(text) {
-  return parse(
-    text,
-    function(key, value) {
-      if (!(value instanceof LosslessNumber)) return value;
-      rounded_fields.get(key)?.add(this);
-      return Number(value.value);
-    },
-    {
-      parseNumber(token) {
-        const value = Number(token);
-        if (isInteger(token)) return Number.isSafeInteger(value) ? value : BigInt(token);
-        if (Number.isSafeInteger(value) && compareNumber(token, String(value)) !== 0) return new LosslessNumber(token);
-        return value;
-      },
-      // Match JSON.parse when a peer repeats an object key.
-      onDuplicateKey: ({ newValue }) => newValue
-    }
-  );
+function is_rpc_error(value) {
+  return Number.isSafeInteger(value?.code) && typeof value?.message === "string";
 }
-function is_rpc_error(error) {
-  return Number.isSafeInteger(error?.code) && !rounded_fields.get("code")?.has(error) && typeof error.message === "string";
+function parse_error(text) {
+  const error = tokens(text);
+  return is_rpc_error(error) ? payload(error) : null;
 }
-function is_subscription_id(id) {
-  return typeof id === "string" || typeof id === "number" && Number.isSafeInteger(id) && id >= 0;
-}
-function parse_response(response) {
+function parse_response(text, is_ack) {
   try {
-    if (typeof response === "string") {
-      response = parse_json(response);
-    }
-    if (response && typeof response === "object" && ("params" in response || "method" in response)) {
-      if ("id" in response || "result" in response || "error" in response) {
-        throw new Error("mixed RPC reply and notification fields");
+    const response = tokens(text);
+    if (response?.jsonrpc !== "2.0") return null;
+    if ("params" in response && !("id" in response) && "result" in response.params) {
+      const { subscription: id2, result } = response.params;
+      if (typeof id2 !== "string" && !(Number.isSafeInteger(id2) && id2 >= 0)) return null;
+      const item = response.method === "qubit.item";
+      if (!item && result && typeof result === "object" && "close_stream" in result) {
+        if (result.close_stream !== id2 || !Number.isSafeInteger(result.count) || result.count < 0 || result.error != null && !is_rpc_error(result.error))
+          return null;
       }
-      const { method, params } = response;
-      const item = method === "qubit.item";
-      if (response.jsonrpc !== "2.0" || typeof method !== "string" || !item && !method.endsWith("_notif") || !params || typeof params !== "object" || Array.isArray(params) || !("result" in params) || !is_subscription_id(params.subscription) || rounded_fields.get("subscription")?.has(params)) {
-        return "ignored-notification";
-      }
-      if (!item && params.result?.close_stream === params.subscription) {
-        if (rounded_fields.get("close_stream")?.has(params.result) || rounded_fields.get("count")?.has(params.result) || params.result.error && !is_rpc_error(params.result.error))
-          return "ignored-notification";
-      }
-      return { type: "message", id: params.subscription, value: params.result, item };
+      return { type: "message", item, id: id2, value: payload(result) };
     }
-    if (response?.jsonrpc !== "2.0") {
-      throw new Error("invalid value for `jsonrpc`");
-    }
-    if (typeof response.id === "number" && (!Number.isSafeInteger(response.id) || rounded_fields.get("id")?.has(response))) {
-      throw new Error("invalid numeric response ID");
-    }
+    const { id } = response;
+    if (typeof id !== "string" && !Number.isSafeInteger(id)) return null;
     if ("result" in response && !("error" in response)) {
-      if (typeof response.id !== "number" && typeof response.id !== "string") throw new Error("missing response ID");
-      if (rounded_fields.get("result")?.has(response))
-        return { type: "ok", id: response.id, value: response.result, rounded_result: true };
-      return { type: "ok", id: response.id, value: response.result };
+      const value = is_ack?.(id) ? response.result : payload(response.result);
+      return { type: "ok", id, value };
     }
-    if ("error" in response && !("result" in response)) {
-      if (is_rpc_error(response.error)) {
-        const id = typeof response.id === "number" || typeof response.id === "string" ? response.id : null;
-        return { type: "error", id, value: response.error };
-      }
-      throw new Error("malformed error object in response");
+    if (!("result" in response) && is_rpc_error(response.error)) {
+      return { type: "error", id, value: payload(response.error) };
     }
-    throw new Error("invalid response object");
-  } catch (e) {
-    console.error("Error encountered whilst parsing response");
-    console.error(e);
-    return null;
+  } catch {
   }
-}
-
-// src/util/promise_manager.ts
-function create_promise_manager() {
-  const promises = /* @__PURE__ */ new Map();
-  return {
-    /** Send some payload, for a given ID */
-    wait_for: (id, on_response) => {
-      return new Promise((resolve, reject) => {
-        promises.set(id, {
-          resolve(response) {
-            on_response?.(response);
-            resolve(response);
-          },
-          reject
-        });
-      });
-    },
-    /** Resolve a response based on an ID */
-    resolve: (response) => {
-      if (response.id === null) return;
-      const handler = promises.get(response.id);
-      if (handler) {
-        promises.delete(response.id);
-        handler.resolve(response);
-      }
-    },
-    reject: (id, reason) => {
-      promises.get(id)?.reject(reason);
-      promises.delete(id);
-    },
-    reject_all: (error, except) => {
-      for (const [id, pending] of promises) {
-        if (except?.has(id)) continue;
-        promises.delete(id);
-        pending.reject(error);
-      }
-    }
-  };
+  return null;
 }
 
 // src/util/socket.ts
 function create_socket(host, on_message, on_disconnect, options) {
-  let socket_open = false;
-  let next_timeout = 0.5;
+  const WS = options?.WebSocket ?? WebSocket;
   const queue = /* @__PURE__ */ new Map();
-  const WS = options?.WebSocket || WebSocket;
-  let socket;
-  let retry;
-  function new_socket() {
-    const current = new WS(host);
-    socket = current;
-    current.addEventListener("error", (event) => {
-      if (current !== socket) return;
-      disconnect(current, new Error("WebSocket disconnected", { cause: "error" in event ? event.error : void 0 }));
-      current.close();
-    });
-    current.addEventListener("open", () => {
-      if (current !== socket) return;
-      socket_open = true;
-      next_timeout = 0.5;
-      for (const [id, payload] of queue) {
+  let active;
+  let timer;
+  let closed = false;
+  let delay = 500;
+  let retire;
+  function connect() {
+    const peer = new WS(host);
+    function open() {
+      active = peer;
+      delay = 500;
+      for (const [id, data] of queue) {
+        if (active !== peer) break;
         queue.delete(id);
-        write(current, payload);
-        if (current !== socket) break;
+        send(id, data);
       }
-    });
-    current.addEventListener("message", (e) => {
-      if (current !== socket) return;
-      const message = parse_response(e.data);
-      if (message === "ignored-notification") return;
-      const error = message ? on_message(message, queue) : new Error("WebSocket disconnected: malformed WebSocket response");
-      if (error) {
-        disconnect(current, error);
-        current.close();
+    }
+    function message(event) {
+      on_message(event.data);
+    }
+    function lost() {
+      disconnect(new Error("WebSocket disconnected"));
+    }
+    peer.addEventListener("open", open);
+    peer.addEventListener("message", message);
+    peer.addEventListener("close", lost);
+    peer.addEventListener("error", lost);
+    retire = () => {
+      retire = () => {
+      };
+      active = void 0;
+      peer.removeEventListener("open", open);
+      peer.removeEventListener("message", message);
+      peer.removeEventListener("close", lost);
+      peer.removeEventListener("error", lost);
+      if (peer.readyState === 0) {
+        const ignore = () => {
+        };
+        peer.addEventListener("error", ignore);
+        peer.addEventListener("close", () => peer.removeEventListener("error", ignore), { once: true });
       }
-    });
-    current.addEventListener("close", () => disconnect(current));
+      if (peer.readyState !== 3) peer.close();
+    };
   }
-  function disconnect(current, error) {
-    if (current !== socket) return;
-    socket = void 0;
-    socket_open = false;
-    on_disconnect(queue, error);
-    retry = setTimeout(() => {
-      retry = void 0;
-      next_timeout *= 2;
-      new_socket();
-    }, next_timeout * 1e3);
+  function disconnect(error) {
+    retire();
+    if (closed) return;
+    timer = setTimeout(connect, delay);
+    delay = Math.min(3e4, delay * 2);
+    on_disconnect(error);
   }
-  function write(current, payload) {
+  function send(id, data) {
+    if (!active) return void queue.set(id, data);
     try {
-      current.send(payload);
+      active.send(data);
     } catch (cause) {
-      disconnect(current, new Error("WebSocket disconnected: send failed", { cause }));
-      current.close();
+      disconnect(new Error("WebSocket disconnected during send", { cause }));
     }
   }
-  new_socket();
-  function connection() {
-    if (!socket_open || !socket || socket.readyState >= 2) return void 0;
-    return socket;
-  }
+  connect();
   return {
-    connection,
-    reset: (error) => {
-      const current = socket;
-      if (current) {
-        disconnect(current, error);
-        current.close();
-      }
-    },
-    close: () => {
-      clearTimeout(retry);
+    send,
+    disconnect,
+    queue,
+    close() {
+      closed = true;
+      clearTimeout(timer);
       queue.clear();
-      const current = socket;
-      socket = void 0;
-      current?.close();
-    },
-    discard: (id) => queue.delete(id),
-    send: (id, payload) => {
-      const current = connection();
-      if (!current) {
-        queue.set(id, payload);
-      } else {
-        write(current, payload);
-      }
+      retire();
     }
   };
 }
 
 // src/util/subscription_manager.ts
 function create_subscription_manager() {
-  const subscriptions = /* @__PURE__ */ new Map();
-  const owners = /* @__PURE__ */ new WeakMap();
-  let closed = false;
-  function open(id) {
-    const subscription = { id, queue: [] };
-    subscriptions.set(id, subscription);
-    return subscription;
-  }
-  function release(subscription) {
-    if (subscriptions.get(subscription.id) === subscription) subscriptions.delete(subscription.id);
-    subscription.queue = [];
-    subscription.handler = void 0;
-    subscription.loss = void 0;
-    subscription.on_disconnect = void 0;
-  }
+  const listeners = /* @__PURE__ */ new Map();
+  const register = (id, data, disconnect) => {
+    if (listeners.has(id)) throw new Error("Subscription ID already in use");
+    const listener = { data, disconnect };
+    listeners.set(id, listener);
+    return () => {
+      if (listeners.get(id) === listener) listeners.delete(id);
+    };
+  };
   return {
-    acknowledge: (id, scope) => {
-      const subscription = open(id);
-      owners.set(scope, subscription);
-      if (scope.on_ack) {
-        subscription.loss = new AbortController();
-        scope.on_ack(id, () => release(subscription), subscription.loss.signal);
-      }
+    register,
+    handle(message) {
+      listeners.get(message.id)?.data?.(message.value, message.item);
     },
-    can_unsubscribe: (scope) => {
-      const owner = owners.get(scope);
-      if (!owner) return false;
-      const current = subscriptions.get(owner.id);
-      return !current || current === owner;
-    },
-    /** Handle an incoming message */
-    handle: (message) => {
-      const subscription = subscriptions.get(message.id);
-      if (!subscription) return;
-      if (!subscription.handler) {
-        subscription.queue.push(message);
-        return;
-      }
-      subscription.handler(message.value, message.item);
-    },
-    /** Register a handler for when new data arrives for a given subscription. */
-    register: (id, handler = () => {
-    }, on_disconnect, scope) => {
-      const subscription = scope ? owners.get(scope) : subscriptions.get(id) ?? open(id);
-      if (!subscription || subscription.id !== id)
-        throw new Error("Subscription ID does not match its acknowledgement");
-      if (subscription.handler) {
-        console.error(`attempted to subscribe to a subscription multiple times (subscription ID: ${id})`);
-        return () => {
-        };
-      }
-      subscription.handler = handler;
-      subscription.on_disconnect = on_disconnect;
-      for (const message of subscription.queue) {
-        if (closed) break;
-        handler(message.value, message.item);
-      }
-      subscription.queue = [];
-      return () => release(subscription);
-    },
-    clear: (error) => {
-      closed = true;
-      for (const subscription of subscriptions.values()) {
-        if (error) subscription.loss?.abort(error);
-        if (error && subscription.on_disconnect) {
-          const notify = subscription.on_disconnect;
-          queueMicrotask(() => notify(error));
-        }
-        release(subscription);
-      }
+    clear(error) {
+      const previous = [...listeners.values()];
+      listeners.clear();
+      for (const listener of previous) listener.disconnect?.(error);
     }
   };
 }
 
 // src/transport/ws.ts
+var capacity = 1024;
 function ws(host, socket_options) {
-  let subscriptions = create_subscription_manager();
-  const requests = create_promise_manager();
-  let awaiting_reply = /* @__PURE__ */ new Set();
-  const cancelled = /* @__PURE__ */ new Map();
-  let next_wire_id = 0;
+  const subscriptions = create_subscription_manager();
+  const pending = /* @__PURE__ */ new Map();
+  const cancelled = /* @__PURE__ */ new Set();
+  let next_id = 0;
   let closed;
+  function disconnect(error) {
+    cancelled.clear();
+    for (const [id, call] of pending) {
+      if (!socket.queue.has(id)) call.reject(error);
+    }
+    subscriptions.clear(error);
+  }
   const socket = create_socket(
     host,
-    (message, queued) => {
-      if (message.type === "message") {
-        subscriptions.handle(message);
-      } else if (message.id !== null && !queued.has(message.id) && awaiting_reply.delete(message.id)) {
-        requests.resolve(message);
-      } else {
-        const id = message.id;
-        if (typeof id === "number" && Number.isSafeInteger(id) && id >= 0) {
-          const word = Math.floor(id / 32);
-          const bit = 1 << id % 32;
-          const bits = cancelled.get(word) ?? 0;
-          if (bits & bit) {
-            if (bits === bit) cancelled.delete(word);
-            else cancelled.set(word, bits & ~bit);
-            return void 0;
-          }
-        }
-        return new Error("WebSocket disconnected: cannot correlate RPC reply", {
-          cause: message.type === "error" ? message.value : void 0
-        });
+    (data) => {
+      const message = parse_response(data, (id) => pending.get(id)?.setup === true);
+      if (message?.type === "message") return subscriptions.handle(message);
+      if (message && typeof message.id === "number" && !socket.queue.has(message.id)) {
+        const call = pending.get(message.id);
+        if (call) return call.reply(message);
+        if (cancelled.delete(message.id)) return;
       }
-      return void 0;
+      socket.disconnect(
+        new Error("WebSocket disconnected: cannot correlate RPC reply", {
+          cause: message?.type === "error" ? message.value : void 0
+        })
+      );
     },
-    (queued, error) => {
-      awaiting_reply = new Set(queued.keys());
-      cancelled.clear();
-      subscriptions.clear(error ?? new Error("WebSocket disconnected"));
-      subscriptions = create_subscription_manager();
-      requests.reject_all(error ?? new Error("WebSocket disconnected before a reply was received"), queued);
-    },
+    disconnect,
     socket_options
   );
-  const send_request = async (id, payload, signal) => {
+  const request = async (id, payload2, signal, on_ack) => {
     if (closed) throw closed;
     signal?.throwIfAborted();
-    const scope = payload[subscription_rpc];
-    const setup_signal = scope?.stopping ? void 0 : scope?.setup_signal;
-    setup_signal?.throwIfAborted();
-    const wire_id = next_wire_id++;
-    const result = requests.wait_for(
-      wire_id,
-      scope && !scope.stopping ? (response) => {
-        if (response.type === "ok" && !response.rounded_result && is_subscription_id(response.value)) {
-          scope.owner = socket.connection();
-          subscriptions.acknowledge(response.value, scope);
-        }
-      } : void 0
-    );
-    const abort = () => {
-      const unsent = socket.discard(wire_id);
-      requests.reject(wire_id, signal?.reason);
-      if (awaiting_reply.delete(wire_id) && !unsent) {
-        const word = Math.floor(wire_id / 32);
-        const bits = cancelled.get(word);
-        if (bits === void 0 && cancelled.size === 128) {
-          socket.reset(new Error("WebSocket disconnected: cancellation history is full"));
-        } else cancelled.set(word, (bits ?? 0) | 1 << wire_id % 32);
-      }
-    };
-    signal?.addEventListener("abort", abort, { once: true });
-    const stop_setup = () => {
-      if (socket.discard(wire_id)) {
-        awaiting_reply.delete(wire_id);
-        requests.reject(wire_id, setup_signal?.reason);
-      }
-    };
-    setup_signal?.addEventListener("abort", stop_setup, { once: true });
-    try {
-      const data = encode_request({
-        ...payload,
-        id: wire_id,
-        "x-qubit-stream": scope && !scope.stopping ? 2 : void 0
-      });
-      if (scope?.stopping && (!scope.owner || scope.owner !== socket.connection())) {
-        throw new Error("WebSocket disconnected");
-      }
-      if (scope?.stopping && !subscriptions.can_unsubscribe(scope)) throw new Error("Subscription ID was reused");
-      setup_signal?.throwIfAborted();
-      if (!closed && !signal?.aborted) {
-        awaiting_reply.add(wire_id);
-        socket.send(wire_id, data);
-      }
-    } catch (error) {
-      awaiting_reply.delete(wire_id);
-      requests.reject(wire_id, error);
-    }
-    try {
-      const reply = await result;
-      if (scope && !scope.stopping && reply.type === "ok" && reply.rounded_result)
-        throw new Error("Invalid subscription ID in acknowledgement");
-      return { ...reply, id };
-    } finally {
-      signal?.removeEventListener("abort", abort);
-      setup_signal?.removeEventListener("abort", stop_setup);
-    }
-  };
-  const subscribe = (id, on_data, on_disconnect, scope) => {
+    const wire = next_id++;
+    const data = encode_request({ ...payload2, id: wire, ...on_ack && { "x-qubit-stream": 2 } });
     if (closed) throw closed;
-    return subscriptions.register(id, on_data, on_disconnect, scope);
+    signal?.throwIfAborted();
+    if (pending.size + cancelled.size >= capacity) throw new Error("WebSocket request capacity exhausted");
+    return new Promise((resolve, reject) => {
+      function release() {
+        pending.delete(wire);
+        signal?.removeEventListener("abort", abort);
+      }
+      function abort() {
+        if (!socket.queue.delete(wire)) {
+          if (on_ack) return;
+          cancelled.add(wire);
+        }
+        release();
+        reject(signal?.reason);
+      }
+      pending.set(wire, {
+        setup: !!on_ack,
+        reject(error) {
+          release();
+          reject(error);
+        },
+        reply(message) {
+          release();
+          try {
+            if (message.type === "ok") on_ack?.(message.value);
+            resolve({ ...message, id });
+          } catch (error) {
+            reject(error);
+          }
+        }
+      });
+      signal?.addEventListener("abort", abort, { once: true });
+      socket.send(wire, data);
+    });
   };
   return {
-    close: () => {
+    query: request,
+    mutate: request,
+    subscribe: (id, data, lost) => {
+      if (closed) throw closed;
+      return subscriptions.register(id, data, lost);
+    },
+    close() {
       if (closed) return;
       closed = new Error("Transport is closed");
-      awaiting_reply.clear();
-      cancelled.clear();
-      requests.reject_all(closed);
-      subscriptions.clear();
       socket.close();
-    },
-    query: send_request,
-    mutate: send_request,
-    subscribe,
-    for_subscription(setup_signal, on_ack) {
-      const scope = { setup_signal, on_ack };
-      return {
-        mutate: (id, payload, signal) => this.mutate(id, { ...payload, [subscription_rpc]: scope }, signal),
-        subscribe: (id, on_data, on_disconnect) => {
-          if (!scope.owner || scope.owner !== socket.connection()) throw new Error("WebSocket disconnected");
-          if (!this.subscribe) throw new Error("Transport does not support subscriptions");
-          return this.subscribe(id, on_data, on_disconnect, scope);
-        },
-        query: (id, payload, signal) => {
-          scope.stopping = true;
-          return this.query(id, { ...payload, [subscription_rpc]: scope }, signal);
-        }
-      };
+      disconnect(closed);
     }
   };
 }
 
 // src/transport/http.ts
-function parse_reply(text, id) {
-  const reply = parse_response(text);
-  if (reply === "ignored-notification" || reply?.type === "message") return null;
-  if (reply && reply.id !== id) {
-    throw new Error("Cannot correlate HTTP response with RPC request", {
-      cause: reply.type === "error" ? reply.value : void 0
-    });
+function http_lifetime() {
+  const lifetime = new AbortController();
+  function request_signal(signal) {
+    lifetime.signal.throwIfAborted();
+    signal?.throwIfAborted();
+    return signal ? AbortSignal.any([lifetime.signal, signal]) : lifetime.signal;
   }
-  return reply;
+  return { request_signal, close: () => lifetime.abort(new Error("Transport is closed")) };
 }
 function http(host, http_options) {
   const fetch_impl = http_options?.fetch || fetch;
-  const [address = "", fragment = ""] = host.split(/(#.*)/s, 2);
-  const [root = "", search] = address.split(/\?(.*)/s, 2);
+  const { request_signal, close } = http_lifetime();
   return {
-    query: async (id, payload, signal) => {
-      signal?.throwIfAborted();
-      const query = new URLSearchParams(search);
-      query.set("input", encodeURIComponent(encode_request(payload)));
-      const url = `${root}?${query}${fragment}`;
+    close,
+    query: async (_id, payload2, signal) => {
+      const temp_url = new URL(host, "http://example.com");
+      temp_url.searchParams.set("input", encodeURIComponent(encode_request(payload2)));
+      const url = `${host.replace(/\?.*$/, "")}?${temp_url.searchParams.toString()}`;
       const res = await fetch_impl(url, {
         method: "GET",
-        mode: "cors",
-        signal
+        signal: request_signal(signal),
+        mode: "cors"
       });
-      return parse_reply(await res.text(), id);
+      return parse_response(await res.text());
     },
-    mutate: async (id, payload, signal) => {
-      signal?.throwIfAborted();
+    mutate: async (_id, payload2, signal) => {
       const res = await fetch_impl(host, {
         method: "POST",
-        signal,
+        signal: request_signal(signal),
         mode: "cors",
         headers: { "Content-Type": "application/json" },
-        body: encode_request(payload)
+        body: encode_request(payload2)
       });
-      return parse_reply(await res.text(), id);
+      return parse_response(await res.text());
     }
   };
 }
 
 // src/transport/plain_http.ts
-var accept = "application/vnd.qubit.tagged+json";
-function decode(_key, value) {
-  if (typeof value !== "string") return value;
-  if (value.startsWith("s")) return value.slice(1);
-  if (value.startsWith("r")) return parse_json(value.slice(1));
-  if (/^i-?(0|[1-9]\d*)$/.test(value)) return BigInt(value.slice(1));
-  throw new TypeError("Invalid plain HTTP string tag");
-}
 function plain_http(base, options) {
+  const { request_signal, close } = http_lifetime();
+  const request = options?.fetch ?? fetch;
   const [address = "", fragment = ""] = base.split(/(#.*)/s, 2);
   const [root = "", search] = address.split(/\?(.*)/s, 2);
-  const prefix = root.replace(/\/$/, "");
-  const send = async (verb, id, payload, signal) => {
-    signal?.throwIfAborted();
-    const components = payload.method.split(".");
-    if (components.includes("")) throw new TypeError("Empty method component in plain HTTP path");
-    const path = components.map(encodeURIComponent).join("/");
-    const args = encode_request(payload.params);
+  const prefix = root.replace(/\/+$/, "");
+  async function send(method, id, payload2, signal) {
+    const active = request_signal(signal);
+    const parts = payload2.method.split(".");
+    if (parts.includes("")) throw new TypeError("Empty method component in plain HTTP path");
+    const path = parts.map(encodeURIComponent).join("/");
+    const args = encode_request(payload2.params);
     const query = new URLSearchParams(search);
-    if (verb === "GET" && args !== "[]") query.set("args", args);
+    if (method === "GET" && args !== "[]") query.set("args", args);
     else query.delete("args");
     const url = `${prefix}/${path}${query.size ? `?${query}` : ""}${fragment}`;
-    const request = options?.fetch ?? fetch;
-    const response = verb === "GET" ? await request(url, {
-      method: verb,
-      signal,
-      headers: { accept }
-    }) : await request(url, {
-      method: verb,
-      signal,
-      headers: { accept, "Content-Type": "application/json" },
-      body: args
+    const response = await request(url, {
+      method,
+      redirect: "error",
+      signal: active,
+      ...method === "POST" && { headers: { "Content-Type": "application/json" }, body: args }
     });
     const mime = response.headers.get("Content-Type")?.split(";", 1)[0]?.trim().toLowerCase();
-    if (!response.ok) {
-      if (mime === "application/json") {
-        const error = parse_json(await response.text());
-        if (is_rpc_error(error)) {
-          return { type: "error", id, value: error };
-        }
+    if (mime === "application/json") {
+      const text = await response.text();
+      active.throwIfAborted();
+      if (response.ok) return { type: "ok", id, value: parse_json(text) };
+      try {
+        const value = parse_error(text);
+        if (value) return { type: "error", id, value };
+      } catch {
       }
-      throw new Error(`Plain HTTP request failed: ${response.status}`);
     }
-    if (mime !== accept) throw new TypeError(`Expected plain HTTP Content-Type ${accept}`);
-    return { type: "ok", id, value: JSON.parse(await response.text(), decode) };
-  };
+    if (!response.ok) throw new Error(`Plain HTTP request failed: ${response.status}`);
+    throw new TypeError("Expected plain HTTP Content-Type application/json");
+  }
   return {
-    tagged: true,
-    query: (id, payload, signal) => send("GET", id, payload, signal),
-    mutate: (id, payload, signal) => send("POST", id, payload, signal)
+    close,
+    query: (id, payload2, signal) => send("GET", id, payload2, signal),
+    mutate: (id, payload2, signal) => send("POST", id, payload2, signal)
   };
 }
 
 // src/transport/multi.ts
 function multi(host, options) {
-  const lifetime = new AbortController();
-  const fetch_impl = options?.http?.fetch ?? fetch;
-  const http_client = http(host, {
-    fetch: (input, init) => {
-      lifetime.signal.throwIfAborted();
-      const signal = init?.signal ? AbortSignal.any([lifetime.signal, init.signal]) : lifetime.signal;
-      return fetch_impl(input, { ...init, signal });
-    }
-  });
+  const http_client = http(host, options?.http);
   const ws_client = ws(host, options?.ws);
   return {
-    close: () => {
-      lifetime.abort(new Error("Transport is closed"));
-      ws_client.close();
-    },
-    query: (id, payload, signal) => (payload[subscription_rpc] ? ws_client : http_client).query(id, payload, signal),
-    mutate: (id, payload, signal) => (payload[subscription_rpc] ? ws_client : http_client).mutate(id, payload, signal),
+    query: http_client.query,
+    mutate: http_client.mutate,
+    subscription_transport: ws_client,
     subscribe: ws_client.subscribe,
-    for_subscription: ws_client.for_subscription
+    close: () => {
+      http_client.close();
+      ws_client.close();
+    }
   };
 }
 
-// src/call_options.ts
+// src/path_builder.ts
+function create_path_builder(handlers, path = []) {
+  return new Proxy(
+    {},
+    {
+      get(_, key) {
+        if (typeof key !== "string") return void 0;
+        const handler = handlers[key];
+        if (path.length && Object.hasOwn(handlers, key) && handler) {
+          return (...args) => handler([...path], ...args);
+        }
+        return create_path_builder(handlers, [...path, key]);
+      }
+    }
+  );
+}
+
+// src/client.ts
 var signal_tag = "@qubit-rs/client/call-signal";
 function with_signal(signal) {
   return { [Symbol.toStringTag]: signal_tag, signal };
 }
-function take_signal(args) {
-  const last = args.at(-1);
-  if (last && typeof last === "object" && Symbol.toStringTag in last && last[Symbol.toStringTag] === signal_tag) {
-    args.pop();
-    return last.signal;
-  }
-}
-
-// src/path_builder.ts
-var reserved_plugin_names = ["query", "mutate", "subscribe", "bind", "call", "apply", "then"];
-function create_path_builder(handlers) {
-  function branch(path, target = {}) {
-    return new Proxy(target, {
-      get(target2, property) {
-        if (typeof property !== "string") return Reflect.get(target2, property);
-        const child = [...path, property];
-        const handler = path.length && Object.hasOwn(handlers, property) && handlers[property];
-        if (handler) return branch(child, (...args) => handler([...path], ...args));
-        if (typeof target2 === "function" && (property === "call" || property === "apply" || property === "bind")) {
-          return branch(child, target2[property].bind(target2));
-        }
-        return branch(child);
-      }
-    });
-  }
-  return branch([]);
-}
-
-// src/client.ts
-var ids_key = /* @__PURE__ */ Symbol.for("@qubit-rs/client/transport-request-ids");
-var registry = globalThis;
-registry[ids_key] ??= /* @__PURE__ */ new WeakMap();
-var next_request_id = registry[ids_key];
-function get_handlers(handler) {
-  let on_data = (_) => {
-  };
-  let on_error = (_) => {
-  };
-  let on_end = () => {
-  };
-  if (typeof handler === "function") {
-    on_data = handler;
-  } else {
-    if (handler?.on_data) {
-      on_data = handler.on_data;
-    }
-    if (handler?.on_error) {
-      on_error = handler.on_error;
-    }
-    if (handler?.on_end) {
-      on_end = handler.on_end;
-    }
-  }
-  return { on_data, on_error, on_end };
-}
 function subscription_error(cause) {
   if (cause instanceof Error) return cause;
   const message = cause && typeof cause === "object" && "message" in cause ? cause.message : void 0;
-  return new Error(typeof message === "string" ? message : "Subscription failed", { cause });
+  const error = new Error(typeof message === "string" ? message : "Subscription failed", { cause });
+  if (cause && typeof cause === "object" && "code" in cause) Object.assign(error, { code: cause.code });
+  return error;
 }
 function build_client(client, plugins) {
-  for (const name of reserved_plugin_names) {
-    if (plugins && Object.hasOwn(plugins, name)) throw new TypeError(`Reserved plugin name: ${name}`);
-  }
-  async function send(method, sender, args, signal) {
-    const id = next_request_id.get(client) ?? 0;
-    next_request_id.set(client, id + 1);
-    const payload = create_payload(id, method.join("."), args);
-    const response = await sender(id, payload, signal);
-    if (response === null) {
-      throw new Error("malformed response from the API");
-    }
-    if (response.type !== "ok") {
-      throw response.value;
-    }
+  let next_id = 0;
+  async function send(method, sender, args, signal, on_ack) {
+    if (!Number.isSafeInteger(next_id)) throw new Error("RPC request IDs exhausted");
+    const id = next_id++;
+    const response = await sender(id, create_payload(id, method, args), signal, on_ack);
+    if (!response || response.id !== id || response.type === "message") throw new Error("Malformed RPC response");
+    if (response.type === "error") throw response.value;
     return response.value;
   }
+  function unary(sender) {
+    return (method, ...args) => {
+      const last = args.at(-1);
+      let signal;
+      if (last && typeof last === "object" && Symbol.toStringTag in last && last[Symbol.toStringTag] === signal_tag) {
+        signal = args.pop().signal;
+      }
+      return send(method.join("."), sender, args, signal);
+    };
+  }
   return create_path_builder({
-    ...plugins ?? {},
-    query: (method, ...args) => {
-      return send(method, client.query, args, take_signal(args));
-    },
-    mutate: async (method, ...args) => {
-      return send(method, client.mutate, args, take_signal(args));
-    },
-    subscribe: (method, ...args) => {
-      const { on_data, on_error, on_end } = get_handlers(args.pop());
-      const controller = new AbortController();
+    ...plugins,
+    query: unary(client.query),
+    mutate: unary(client.mutate),
+    subscribe: (path, ...args) => {
+      const method = path.join(".");
+      const handler = args.pop();
+      const { on_data, on_error, on_end } = typeof handler === "function" ? { on_data: handler } : handler;
+      const stream = client.subscription_transport ?? client;
+      const setup = new AbortController();
       let ended = false;
-      let registering = false;
-      let acknowledged = false;
-      let count = 0;
-      let required_count = null;
       let remove;
-      let cleanup;
-      const stream = client.for_subscription?.(controller.signal, own) ?? client;
-      function disconnect(error) {
-        if (ended || count === required_count) return;
+      let count = 0;
+      let expected;
+      let failure;
+      let unsubscribe;
+      function finish(error, remote = false) {
+        if (ended) return;
         ended = true;
-        cleanup = void 0;
-        queueMicrotask(() => {
-          remove?.();
-          on_error(error);
+        setup.abort();
+        remove?.();
+        if (!remote) unsubscribe?.();
+        if (error) on_error?.(error);
+        else on_end?.();
+      }
+      function acknowledge(id) {
+        if (remove) return;
+        if (typeof id !== "string" && !(typeof id === "number" && Number.isSafeInteger(id) && id >= 0)) {
+          throw new Error("Invalid subscription ID in acknowledgement");
+        }
+        if (!stream.subscribe) throw new Error("Client does not support subscriptions");
+        remove = stream.subscribe(
+          id,
+          (data, item) => {
+            if (setup.signal.aborted) return;
+            if (!item && data !== null && typeof data === "object" && data.close_stream === id) {
+              if (!Number.isSafeInteger(data.count) || data.count < count || expected !== void 0 && expected !== data.count) {
+                return finish(new Error("Invalid subscription close count"));
+              }
+              expected = data.count;
+              if (data.error) failure = subscription_error(data.error);
+            } else {
+              count++;
+              try {
+                on_data?.(data);
+              } catch (cause) {
+                return finish(subscription_error(cause));
+              }
+            }
+            if (count === expected) finish(failure, true);
+          },
+          (error) => finish(error, true)
+        );
+        unsubscribe = () => send(`${method}_unsub`, stream.query, [id]).catch(() => {
         });
+        if (ended) {
+          remove();
+          if (expected === void 0) unsubscribe();
+        } else if (setup.signal.aborted) finish();
       }
-      function own(id, release, loss) {
-        acknowledged = true;
-        loss?.addEventListener("abort", () => disconnect(loss.reason), { once: true });
-        cleanup = () => {
-          cleanup = void 0;
-          (remove ?? release)?.();
-          if (required_count === null) {
-            const unsubscribe_method = [...method.slice(0, -1), `${method.at(-1)}_unsub`];
-            send(unsubscribe_method, stream.query, [id]).catch(() => {
-            });
-          }
-        };
-        if (ended) cleanup();
-      }
-      function finish(error) {
-        if (ended) return;
-        ended = true;
-        controller.abort();
-        if (!registering) cleanup?.();
-        const notify = () => error ? on_error(error) : on_end();
-        if (registering) queueMicrotask(notify);
-        else notify();
-      }
-      send(method, stream.mutate, args).then((subscription_id) => {
-        let pending = 0;
-        let terminal_error;
-        if (!is_subscription_id(subscription_id)) throw new Error("Invalid subscription ID in acknowledgement");
-        if (!acknowledged) own(subscription_id);
-        if (ended) return;
-        if (!stream.subscribe) {
-          throw new Error("client does not support subscriptions");
-        }
-        registering = true;
-        try {
-          remove = stream.subscribe(
-            subscription_id,
-            (data, item) => {
-              if (ended || count === required_count) return;
-              if (!item && data !== null && typeof data === "object" && "close_stream" in data && data.close_stream === subscription_id) {
-                if (!Number.isSafeInteger(data.count) || data.count < count || required_count !== null && required_count !== data.count) {
-                  required_count = null;
-                  finish(new Error("Invalid subscription close count"));
-                  return;
-                }
-                required_count = data.count;
-                if (data.error) terminal_error = subscription_error(data.error);
-              } else {
-                count += 1;
-                try {
-                  const result = on_data(data);
-                  if (typeof result?.then === "function") {
-                    pending++;
-                    Promise.resolve(result).then(
-                      () => {
-                        if (--pending === 0 && count === required_count) finish(terminal_error);
-                      },
-                      (error) => finish(subscription_error(error))
-                    );
-                  }
-                } catch (error) {
-                  finish(subscription_error(error));
-                  return;
-                }
-              }
-              if (count === required_count && pending === 0) {
-                finish(terminal_error);
-              }
-            },
-            disconnect
-          );
-        } finally {
-          registering = false;
-          if (ended) cleanup?.();
-        }
-      }).catch((error) => {
-        if (!ended) finish(subscription_error(error));
+      const start = stream.subscribe ? send(method, stream.mutate, args, setup.signal, acknowledge) : Promise.reject(new Error("Client does not support subscriptions"));
+      start.then(acknowledge).catch((cause) => {
+        if (setup.signal.aborted && cause === setup.signal.reason) finish();
+        else finish(subscription_error(cause));
       });
-      return () => finish();
+      return () => {
+        if (remove) finish();
+        else setup.abort();
+      };
     }
   });
 }

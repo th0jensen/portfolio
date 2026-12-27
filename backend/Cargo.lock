@@ -2807,12 +2807,11 @@ dependencies = [
 [[package]]
 name = "qubit"
 version = "1.0.0-beta.3"
-source = "git+https://github.com/th0jensen/qubit?branch=split%2Fcore-unary#f61d0674b1fb350bed8526c3e1373d8aff1061a9"
+source = "git+https://github.com/th0jensen/qubit?branch=main#ba363a3935d6960072a29f388a4c58fd34dba5ca"
 dependencies = [
  "axum",
  "base64",
  "derive_more",
- "dprint-plugin-typescript",
  "futures",
  "getrandom 0.3.4",
  "http 1.4.0",
@@ -2832,8 +2831,6 @@ dependencies = [
  "tracing",
  "trait-variant",
  "ts-rs",
- "typeid",
- "unicode-id-start",
  "urlencoding",
  "wasm-bindgen-futures",
 ]
@@ -2841,12 +2838,10 @@ dependencies = [
 [[package]]
 name = "qubit-macros"
 version = "1.0.0-beta.1"
-source = "git+https://github.com/th0jensen/qubit?branch=split%2Fcore-unary#f61d0674b1fb350bed8526c3e1373d8aff1061a9"
+source = "git+https://github.com/th0jensen/qubit?branch=main#ba363a3935d6960072a29f388a4c58fd34dba5ca"
 dependencies = [
  "proc-macro2",
  "quote",
- "serde_derive_internals",
- "serde_json",
  "syn 2.0.117",
  "thiserror 2.0.18",
  "ts-rs-macros 11.1.0",
@@ -3415,17 +3410,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.117",
-]
-
-[[package]]
-name = "serde_derive_internals"
-version = "0.30.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f852137cce035d6a4df67ccce505ff6b3e9fd3a10e3e52b24dc71e650bb1a9bd"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 3.0.10",
 ]
 
 [[package]]
@@ -4304,12 +4288,6 @@ dependencies = [
  "syn 2.0.117",
  "termcolor",
 ]
-
-[[package]]
-name = "typeid"
-version = "1.0.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bc7d623258602320d5c55d1bc22793b57daff0ec7efc270ea7d55ce1d5f5471c"
 
 [[package]]
 name = "typenum"
