@@ -310,6 +310,8 @@ pub struct Project {
     pub source_link: String,
     #[ts(optional)]
     pub featured: Option<bool>,
+    #[ts(optional)]
+    pub version: Option<String>,
 }
 
 #[qubit::ts]

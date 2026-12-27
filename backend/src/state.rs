@@ -85,6 +85,7 @@ pub struct AppState<'a> {
     pub(crate) resend_client: Arc<Resend>,
     pub(crate) experience_cache: Arc<RwLock<ExperienceCache>>,
     pub(crate) experience_tx: watch::Sender<ExperienceSnapshot>,
+    pub(crate) appleosophy_version: watch::Receiver<Option<String>>,
     pub(crate) experience_client: reqwest::Client,
     pub(crate) github_api_key: Arc<String>,
     pub(crate) contact_mail: Arc<String>,
@@ -112,6 +113,13 @@ impl<'a> AppState<'a> {
             refreshing: false,
         });
 
+        let experience_client = Self::create_experience_client();
+        let (version_tx, appleosophy_version) = watch::channel(None);
+        tokio::spawn(crate::routes::api::refresh_appleosophy(
+            experience_client.clone(),
+            version_tx,
+        ));
+
         Self {
             s3,
             bucket,
@@ -125,7 +133,8 @@ impl<'a> AppState<'a> {
             resend_client: Arc::new(Self::create_resend_client()),
             experience_cache: Arc::new(RwLock::new(ExperienceCache::new())),
             experience_tx,
-            experience_client: Self::create_experience_client(),
+            experience_client,
+            appleosophy_version,
             github_api_key: Arc::new(get_env_key("GITHUB_API_KEY")),
             contact_mail: Arc::new(get_env_key("CONTACT_MAIL")),
             sender_mail: Arc::new(get_env_key("SENDER_MAIL")),
@@ -227,6 +236,7 @@ impl AppState<'static> {
             experience_cache: Arc::new(RwLock::new(ExperienceCache::new())),
             experience_tx,
             experience_client: Self::create_experience_client(),
+            appleosophy_version: watch::channel(None).1,
             github_api_key: Arc::new("test-key".to_owned()),
             contact_mail: Arc::new("contact@example.com".to_owned()),
             sender_mail: Arc::new("sender@example.com".to_owned()),

@@ -472,11 +472,6 @@ html.motion-ready [data-reveal='lines']:not([data-revealed]) .reveal-line > span
   pointer-events: none;
 }
 
-.scroll-progress {
-  transform: scaleX(var(--scroll, 0));
-  transform-origin: left;
-}
-
 .nav-link::after {
   content: '';
   position: absolute;

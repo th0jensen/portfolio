@@ -44,7 +44,8 @@ Deno.test('Void islands honor saved locale instead of the SSR default', async ()
 });
 
 Deno.test('language selection updates page content and footer without a reload', async () => {
-  const data = portfolioData as unknown as Data;
+  const data = structuredClone(portfolioData) as unknown as Data;
+  data.projects.find((project) => project.slug === 'appleosophy')!.version = '3.2.1';
   setServerData({ data, experience: data.experience_items });
   const cases = [
     ['/', 'Open for work', 'Åpen for arbeid'],
@@ -71,6 +72,11 @@ Deno.test('language selection updates page content and footer without a reload',
     try {
       document.body.innerHTML = html;
       if (component === '/') {
+        const cards = document.querySelectorAll('.project-card');
+        assert.equal(cards.length, 5);
+        assert.ok(cards[3].textContent?.includes('App Store / 3.2.1'));
+        assert.ok(cards[4].querySelector('a[href="/projects/crust-snake"]'));
+        assert.equal(document.querySelector('.scroll-progress'), null);
         assert.equal(
           document.querySelector('img[src="/static/headshot.webp"]')!.getAttribute('draggable'),
           'false',
@@ -119,6 +125,8 @@ Deno.test('language selection updates page content and footer without a reload',
         assert.equal(localStorage.getItem('locale'), code);
         assert.equal(document.documentElement.lang, code === 'no' ? 'nb' : 'en');
         if (component === '/') {
+          const showAll = document.querySelector('a[data-spotlight][href="/projects"]');
+          assert.ok(showAll?.textContent?.includes(code === 'no' ? 'Vis alle' : 'Show all'));
           assert.equal(
             document.querySelector('img[src="/static/headshot.webp"]')!.getAttribute('draggable'),
             'false',

@@ -32,7 +32,6 @@ export type OpenGraph = { type: string, site_name: string, locale: string,
  * as an upgrade for crawlers that support them.
  */
 images: Array<OpenGraphImage>, };
-export type Project = { slug: string, name: string, image_url: string, technologies: { [key in string]: string }, description: string, overview: string, highlights: Array<string>, source_type: string, source_link: string, featured?: boolean, };
 export type Assets = { css: string, js: string, };
 export type Buttons = { github: SocialButton, linkedin: SocialButton, resume: string, };
 export type OpenGraphImage = { url: string, alt: string, mime: string, width: number, height: number, };
@@ -45,6 +44,7 @@ export type Contact = { full_name: string, email: string, content: string, };
 export type Data = { en: LocaleData, no: LocaleData, about: About, projects: Array<Project>, experience_items: Array<ExperienceItem>, locales: Array<Locale>, };
 export type Experience = { subtitle: string, description: string, };
 export type RenderInput = { id: number, url: string, rpc_origin: string, assets: Assets, head: Head, };
+export type Project = { slug: string, name: string, image_url: string, technologies: { [key in string]: string }, description: string, overview: string, highlights: Array<string>, source_type: string, source_link: string, featured?: boolean, version?: string, };
 export type Hero = { role: string, description: string, currently_building: string, now_playing: string, by: string, explore_work: string, };
 export type Work = { subtitle: string, visit_project: string, download_app_store: string, };
 export type QubitServer = { data: Query<[], RpcOutput<Data, true>>, experience: Query<[], RpcOutput<Array<ExperienceItem>, true>>, };

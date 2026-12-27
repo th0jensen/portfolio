@@ -269,10 +269,6 @@ export default function Header({ path }: { path: string }) {
             {isMobileOpen ? <Icon node={X} size={18} /> : <Icon node={Menu} size={18} />}
           </button>
         </div>
-        <span
-          class='scroll-progress pointer-events-none absolute inset-x-0 -bottom-px h-px bg-primary'
-          aria-hidden='true'
-        />
       </header>
 
       {isMobileOpen && (

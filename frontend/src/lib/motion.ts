@@ -10,7 +10,6 @@
  * - `[data-tilt]` leans toward the pointer.
  * - `[data-count]` counts its number up when revealed.
  * - `[data-scramble]` decodes its text when revealed or its group hovered.
- * - `--scroll` on the root is document scroll progress in [0, 1].
  * - `[data-scroll-scene]` gets `--progress` through its pinned scroll and
  *   `data-step`, one of `data-steps` evenly spaced stops.
  * - `[data-tile-edges]` (class `tile-edges`) gets tiled top and bottom edges:
@@ -46,8 +45,6 @@ export function initMotion(): void {
     if (scrollFrame) return;
     scrollFrame = requestAnimationFrame(() => {
       scrollFrame = 0;
-      const max = root.scrollHeight - innerHeight;
-      root.style.setProperty('--scroll', String(max > 0 ? scrollY / max : 0));
       for (const scene of document.querySelectorAll<HTMLElement>('[data-scroll-scene]')) {
         const rect = scene.getBoundingClientRect();
         const progress = Math.min(
