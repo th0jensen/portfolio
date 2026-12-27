@@ -259,4 +259,4 @@ declare function build_client<Server>(client: Transport): Client<Server>;
 declare function build_client<Server, TPlugins extends Plugins>(transport: TaggedTransport, plugins: TPlugins): ProxyClient<Server, Handlers<TPlugins>>;
 declare function build_client<Server, TPlugins extends Plugins>(transport: Transport, plugins: TPlugins): Client<Server, Handlers<TPlugins>>;
 
-export { type Client, type ClientBuilder, type HandlerFn, type HttpOptions, type MultiOptions, type Mutation, type Plugins, type Query, type SizeHint, type SocketOptions, type StreamHandler, type StreamUnsubscribe, type Subscription, type Transport, build_client, http, multi, plain_http, with_signal, ws };
+export { type Client, type ClientBuilder, type HandlerFn, type HttpOptions, type MultiOptions, type Mutation, type Plugins, type Query, type RpcValue as RpcOutput, type SizeHint, type SocketOptions, type StreamHandler, type StreamUnsubscribe, type Subscription, type Transport, build_client, http, multi, plain_http, with_signal, ws };

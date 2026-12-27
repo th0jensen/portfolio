@@ -1332,7 +1332,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -1930,7 +1930,7 @@ dependencies = [
  "libc",
  "percent-encoding",
  "pin-project-lite",
- "socket2 0.6.3",
+ "socket2 0.5.10",
  "tokio",
  "tower-service",
  "tracing",
@@ -2807,7 +2807,7 @@ dependencies = [
 [[package]]
 name = "qubit"
 version = "1.0.0-beta.3"
-source = "git+https://github.com/th0jensen/qubit?branch=integration%2Fextensions#6cbac1cdc5d04d387b7cfc7beac0dff9c832bd08"
+source = "git+https://github.com/th0jensen/qubit?branch=integration%2Fextensions#ed46a3ee8d8eae9fa6949c873102121f90a04a2b"
 dependencies = [
  "axum",
  "base64",
@@ -2841,7 +2841,7 @@ dependencies = [
 [[package]]
 name = "qubit-macros"
 version = "1.0.0-beta.1"
-source = "git+https://github.com/th0jensen/qubit?branch=integration%2Fextensions#6cbac1cdc5d04d387b7cfc7beac0dff9c832bd08"
+source = "git+https://github.com/th0jensen/qubit?branch=integration%2Fextensions#ed46a3ee8d8eae9fa6949c873102121f90a04a2b"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2865,7 +2865,7 @@ dependencies = [
  "quinn-udp",
  "rustc-hash",
  "rustls 0.23.38",
- "socket2 0.6.3",
+ "socket2 0.5.10",
  "thiserror 2.0.18",
  "tokio",
  "tracing",
@@ -2902,7 +2902,7 @@ dependencies = [
  "cfg_aliases",
  "libc",
  "once_cell",
- "socket2 0.6.3",
+ "socket2 0.5.10",
  "tracing",
  "windows-sys 0.52.0",
 ]
@@ -3221,7 +3221,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -3887,7 +3887,7 @@ dependencies = [
  "getrandom 0.4.2",
  "once_cell",
  "rustix",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -4585,7 +4585,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
