@@ -11,7 +11,8 @@
     "@ilha/void": "npm:@ilha/void@0.1.7",
     "@tailwindcss/vite": "npm:@tailwindcss/vite@4.3.5",
     "@std/streams": "jsr:@std/streams@1.2.0",
-    "@qubit-rs/client": "npm:@qubit-rs/client@^0.4.5",
+    "@qubit-rs/client": "./vendor/qubit-client/index.mjs",
+    "lossless-json": "npm:lossless-json@^4.3.4",
     "effect": "npm:effect@4.1.4",
     "ilha": "npm:ilha@0.16.3",
     "lucide": "npm:lucide@1.73.0",
@@ -20,9 +21,10 @@
     "void": "npm:void@1.9.1"
   },
   "lint": {
-    "exclude": ["src/bindings/**"]
+    "exclude": ["src/bindings/**", "vendor/**"]
   },
   "fmt": {
+    "exclude": ["vendor/**"],
     "useTabs": false,
     "lineWidth": 100,
     "indentWidth": 2,

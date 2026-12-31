@@ -1,8 +1,7 @@
 import DotMatrix from './dot-matrix.tsx';
 import { Link } from './link.tsx';
 import { ArrowRight, ArrowUpRight } from 'lucide';
-import type { Project } from '../bindings/index.ts';
-import type { Work } from '../bindings/Work.ts';
+import type { Project, Work } from '../bindings/index.ts';
 import { cn } from '../lib/cn.ts';
 import Icon from '../lib/icon.tsx';
 import { useLocale } from '../lib/locale.ts';

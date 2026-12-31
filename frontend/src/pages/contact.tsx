@@ -1,7 +1,6 @@
 import { atom } from 'ilha';
 import { ArrowRight, Check } from 'lucide';
-import type { ApiResponse } from '../bindings/ApiResponse.ts';
-import type { EmailPayload } from '../bindings/EmailPayload.ts';
+import type { ApiResponse, EmailPayload } from '../bindings/index.ts';
 import DotMatrix from '../components/dot-matrix.tsx';
 import Icon from '../lib/icon.tsx';
 import { useLocale } from '../lib/locale.ts';

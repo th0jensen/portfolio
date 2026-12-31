@@ -1,6 +1,6 @@
 import { Link } from './link.tsx';
 import { ArrowUpRight, Download, Star } from 'lucide';
-import type { ExperienceItem } from '../bindings/index.ts';
+import type { RpcExperienceItem as ExperienceItem } from '../lib/rpc.ts';
 import { formatCompact } from '../lib/format.ts';
 import Icon from '../lib/icon.tsx';
 import { useLocale } from '../lib/locale.ts';

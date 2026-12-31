@@ -1,7 +1,7 @@
 import { atom } from 'ilha';
-import type { Data, ExperienceItem } from '../bindings/index.ts';
+import type { RpcData, RpcExperienceItem } from './rpc.ts';
 
-type ServerData = { data: Data; experience: ExperienceItem[] };
+type ServerData = { data: RpcData; experience: RpcExperienceItem[] };
 
 let current: ServerData;
 

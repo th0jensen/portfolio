@@ -1,5 +1,5 @@
 use std::{
-    collections::{HashMap, HashSet},
+    collections::HashSet,
     sync::Arc,
     time::{Duration, Instant},
 };
@@ -22,13 +22,21 @@ pub fn router() -> Router<AppState<'static>> {
     let router = Router::new()
         .handler(data)
         .handler(experience)
-        .handler(render_input);
+        .with_type::<types::RenderInput>()
+        .with_type::<types::RenderOutput>()
+        .with_type::<mail::EmailPayload>()
+        .with_type::<mail::ApiResponse>();
 
     #[cfg(debug_assertions)]
     {
         let out_dir = std::path::Path::new("../frontend/src/bindings");
-        router.write_bindings_to_dir(out_dir);
-        mail::write_bindings_to_dir(out_dir);
+        router
+            .as_codegen()
+            .write_type(
+                out_dir.join("index.ts"),
+                qubit::TypeScript::new().without_ts_nocheck(),
+            )
+            .unwrap();
     }
     router
 }
@@ -96,22 +104,6 @@ pub(crate) async fn refresh_appleosophy(
             _ = version.closed() => return,
             _ = tokio::time::sleep(delay) => {}
         }
-    }
-}
-
-// this is here purely to generate ts bindings
-#[handler(query)]
-async fn render_input(
-    _ctx: AppState<'static>,
-    input: types::RenderInput,
-) -> types::RenderOutput {
-    let _ = input;
-    types::RenderOutput {
-        id: 0,
-        status: 0,
-        html: None,
-        error: None,
-        headers: HashMap::new(),
     }
 }
 
@@ -479,8 +471,10 @@ mod tests {
             } else {
                 state.data.experience_items.clone()
             };
-            let (service, _handle) =
-                Router::new().handler(experience).to_service(state);
+            let (service, _handle) = Router::new()
+                .handler(experience)
+                .as_rpc(state)
+                .into_service();
             let app = axum::Router::new().nest_service("/rpc", service);
             let request = Request::post("/rpc")
                 .header("content-type", "application/json")

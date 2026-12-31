@@ -7,10 +7,10 @@
     "npm:@deno/vite-plugin@2.0.4": "2.0.4_vite@8.3.8_@types+node@26.6.6",
     "npm:@happy-dom/global-registrator@21.0.4": "21.0.4",
     "npm:@ilha/void@0.1.7": "0.1.7_ilha@0.16.3_vite@8.3.8_void@1.9.1_@types+node@26.6.6_arktype@2.2.9_effect@4.1.4_kysely@0.29.9_valibot@1.5.0_zod@4.6.7",
-    "npm:@qubit-rs/client@~0.4.5": "0.4.5",
     "npm:@tailwindcss/vite@4.3.5": "4.3.5_vite@8.3.8_@types+node@26.6.6",
     "npm:effect@4.1.4": "4.1.4",
     "npm:ilha@0.16.3": "0.16.3_effect@4.1.4",
+    "npm:lossless-json@^4.3.4": "4.3.4",
     "npm:lucide@1.73.0": "1.73.0",
     "npm:tailwindcss@4.3.5": "4.3.5",
     "npm:vite@8.3.8": "8.3.8_@types+node@26.6.6_jiti@2.7.0_yaml@2.9.1",
@@ -1029,9 +1029,6 @@
     "@poppinss/exception@1.2.3": {
       "integrity": "sha512-dCED+QRChTVatE9ibtoaxc+WkdzOSjYTKi/+uacHWIsfodVfpsueo3+DKpgU5Px8qXjgmXkSvhXvSCz3fnP9lw=="
     },
-    "@qubit-rs/client@0.4.5": {
-      "integrity": "sha512-L7pBAUs1sPWCkuoRq7rdwqXy1+iLOmOVhADxj+QoNY24yu4J1aiTUSlJJllK9rXRxfvkjRNEPSeUE5H+U3ncug=="
-    },
     "@rolldown/binding-android-arm-eabi@1.2.19": {
       "integrity": "sha512-e+Ebe0WT+9tbXmNKPIiC8YrWAHYwug3m6i4p3rZGGulfZri1jtI4HslT+OZnFf/OIHowWF71DTlHwXBP2SiA7A==",
       "os": ["android"],
@@ -1766,6 +1763,9 @@
     "long@5.3.2": {
       "integrity": "sha512-mNAgZ1GmyNhD7AuqnTG3/VQ26o760+ZYBPKjPvugO8+nLbYfX6TVpJPseBvopbdY+qpZ/lKUnmEc1LeZYS3QAA=="
     },
+    "lossless-json@4.3.4": {
+      "integrity": "sha512-zfmBtt+IgL7aiem9qNhAmW8/kZOVzA0Y219UNj/FN7p21hQ4ZOghT4y9FzxQAm/64e4wi4jR7lBXUXy2IrjaMA=="
+    },
     "lru.min@1.1.5": {
       "integrity": "sha512-5J9ysMYUpYIg9RF2vJpy9SinEmSviFSe0GyPpCQ4L5QSkLAgeLXlTAOu2ZwWUU5m+0SBl6gUU1R1ZQB3aKypfA=="
     },
@@ -2254,10 +2254,10 @@
       "npm:@deno/vite-plugin@2.0.4",
       "npm:@happy-dom/global-registrator@21.0.4",
       "npm:@ilha/void@0.1.7",
-      "npm:@qubit-rs/client@~0.4.5",
       "npm:@tailwindcss/vite@4.3.5",
       "npm:effect@4.1.4",
       "npm:ilha@0.16.3",
+      "npm:lossless-json@^4.3.4",
       "npm:lucide@1.73.0",
       "npm:tailwindcss@4.3.5",
       "npm:vite@8.3.8",

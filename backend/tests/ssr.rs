@@ -76,7 +76,7 @@ async fn experience(
 struct StubRpcServer {
     hang_data: std::sync::Arc<std::sync::atomic::AtomicBool>,
     data_calls: std::sync::Arc<std::sync::atomic::AtomicU32>,
-    handle: qubit::ServerHandle,
+    _guard: qubit::ShutdownGuard,
     task: tokio::task::JoinHandle<()>,
 }
 
@@ -96,7 +96,7 @@ impl StubRpcServer {
             data_calls: data_calls.clone(),
         };
         let rpc_router = qubit::Router::new().handler(data).handler(experience);
-        let (rpc_service, handle) = rpc_router.to_service(ctx);
+        let (rpc_service, handle) = rpc_router.as_rpc(ctx).into_service();
         let rpc_app = axum::Router::new().nest_service("/rpc", rpc_service);
         let listener = tokio::net::TcpListener::bind("127.0.0.1:8080")
             .await
@@ -110,7 +110,7 @@ impl StubRpcServer {
         Self {
             hang_data,
             data_calls,
-            handle,
+            _guard: qubit::ShutdownGuard::new(handle),
             task,
         }
     }
@@ -125,7 +125,7 @@ impl StubRpcServer {
     }
 
     async fn shutdown(self) {
-        let _ = self.handle.stop();
+        drop(self._guard);
         self.task.abort();
         let _ = self.task.await;
     }
