@@ -125,7 +125,7 @@
       "image_url": "/static/images/automaton.svg",
       "technologies": {
         "Haskell": "#5D4F85",
-        "Blood": "#C45C26",
+        "Blood": "#DC1F3A",
         "WebAssembly": "#654FF0",
         "TypeScript": "#3178C6"
       },
