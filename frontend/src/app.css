@@ -267,6 +267,10 @@ body:has(.automaton-page) footer {
   );
 }
 
+.automaton-page:not([data-lab-mode='compare']) .blood-pane-bar {
+  display: none;
+}
+
 .automaton-island-host > [data-ilha-slot] {
   display: block;
   width: 100%;

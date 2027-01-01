@@ -65,9 +65,8 @@ export default function Automata() {
           <div class='min-w-0'>
             {showingBlood
               ? (
-                <p class='flex items-center gap-2 font-mono text-[0.625rem] uppercase tracking-[0.18em] text-[var(--blood)]'>
-                  <BloodMark class='h-3.5 w-[0.62rem]' />
-                  <span>04 / Blood → WASM</span>
+                <p class='font-mono text-[0.625rem] uppercase tracking-[0.16em] text-[var(--blood)]'>
+                  04 / Blood → WASM
                 </p>
               )
               : (
