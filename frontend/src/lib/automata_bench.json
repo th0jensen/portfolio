@@ -1,0 +1,58 @@
+{
+  "date": "2027-01-01",
+  "cpu": "Intel(R) Core(TM) i7-8565U CPU @ 1.80GHz",
+  "os": "linux",
+  "arch": "x86_64",
+  "deno": "2.9.10",
+  "steps": 20,
+  "runs": 12,
+  "warmups": 3,
+  "haskell": {
+    "sha256": "e0fe7acbd8abd15757ac1626d283d7553a1da1df488b10f81e83e95fd9455e87",
+    "raw": 4185267,
+    "gzip": 887642
+  },
+  "blood": {
+    "sha256": "7bd62b8e30d01cc183f9e700cfe6cb546a1a44b46241a387ebe4bff53dd07e79",
+    "raw": 1369366,
+    "gzip": 501794
+  },
+  "results": [
+    {
+      "rule": 0,
+      "size": 72,
+      "haskell": 7.129308,
+      "blood": 1.401345
+    },
+    {
+      "rule": 1,
+      "size": 72,
+      "haskell": 6.735262,
+      "blood": 1.297279
+    },
+    {
+      "rule": 2,
+      "size": 72,
+      "haskell": 6.52238,
+      "blood": 1.201881
+    },
+    {
+      "rule": 3,
+      "size": 72,
+      "haskell": 5.798754,
+      "blood": 0.344022
+    },
+    {
+      "rule": 0,
+      "size": 144,
+      "haskell": 25.88125,
+      "blood": 5.043725
+    },
+    {
+      "rule": 0,
+      "size": 300,
+      "haskell": 114.594615,
+      "blood": 22.273951
+    }
+  ]
+}

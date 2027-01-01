@@ -2,38 +2,21 @@ import { atom } from 'ilha';
 import BloodMark from '../components/blood-mark.tsx';
 import Automaton from '../islands/automaton_island.tsx';
 import BloodAutomaton from '../islands/blood_automaton.tsx';
-import { type LabMode, setLabMode } from '../lib/automaton_compare.ts';
+import AutomataBenchmarks from '../components/automata-benchmarks.tsx';
 import { useLocale } from '../lib/locale.ts';
+
+type LabMode = 'blood' | 'haskell' | 'compare';
 
 export default function Automata() {
   const isNorwegian = useLocale()() === 'no';
   const mode = atom<LabMode>('blood');
-  setLabMode(mode());
 
-  const chooseMode = (next: LabMode) => {
-    setLabMode(next);
-    mode.set(next);
+  const labels = {
+    blood: 'Blood',
+    haskell: 'Haskell',
+    compare: isNorwegian ? 'Sammenlign' : 'Compare',
   };
-
-  const labels = isNorwegian
-    ? {
-      blood: 'Blood',
-      haskell: 'Haskell',
-      compare: 'Sammenlign',
-      haskellEngine: 'Opprinnelig Haskell-motor',
-      haskellUi: 'TypeScript-grensesnitt',
-      synced: 'Tegning synkroniseres mellom lerretene',
-    }
-    : {
-      blood: 'Blood',
-      haskell: 'Haskell',
-      compare: 'Compare',
-      haskellEngine: 'Original Haskell engine',
-      haskellUi: 'TypeScript interface',
-      synced: 'Canvas input is synced between engines',
-    };
-
-  const showingBlood = mode() !== 'haskell';
+  const showingBlood = mode() === 'blood';
 
   const tabClass = (value: LabMode) => {
     const selected = mode() === value;
@@ -71,7 +54,7 @@ export default function Automata() {
               )
               : (
                 <p class='font-mono text-[0.625rem] uppercase tracking-[0.16em] text-primary'>
-                  04 / Haskell → WASM
+                  04 / {mode() === 'compare' ? 'WASM' : 'Haskell → WASM'}
                 </p>
               )}
             <h1 class='mt-1 text-[clamp(1.65rem,4vw,2.75rem)] font-bold leading-none tracking-tighter'>
@@ -91,7 +74,7 @@ export default function Automata() {
                 class={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-sm border px-3 text-[0.75rem] font-bold ${
                   tabClass(value)
                 }`}
-                onclick={() => chooseMode(value)}
+                onclick={() => mode.set(value)}
               >
                 {value === 'blood' && <BloodMark class='h-3.5 w-[0.62rem]' />}
                 {labels[value]}
@@ -102,29 +85,7 @@ export default function Automata() {
       </header>
 
       {mode() === 'compare'
-        ? (
-          <div class='automaton-compare mx-auto grid min-h-0 w-full max-w-[110rem] flex-1 grid-cols-1 gap-0 overflow-auto xl:grid-cols-2 xl:overflow-hidden'>
-            <section class='automaton-pane flex min-h-[70dvh] min-w-0 flex-col border-border xl:min-h-0 xl:border-r'>
-              <div class='flex shrink-0 items-center justify-between gap-3 border-b border-border px-3 py-2'>
-                <p class='font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted-foreground'>
-                  {labels.haskellEngine}
-                </p>
-                <p class='font-mono text-[0.625rem] uppercase tracking-[0.12em] text-muted-foreground'>
-                  {labels.synced}
-                </p>
-              </div>
-              <div class='automaton-island-host min-h-0 flex-1'>
-                <Automaton />
-              </div>
-            </section>
-
-            <section class='automaton-pane flex min-h-[70dvh] min-w-0 flex-col xl:min-h-0'>
-              <div class='automaton-island-host min-h-0 flex-1'>
-                <BloodAutomaton />
-              </div>
-            </section>
-          </div>
-        )
+        ? <AutomataBenchmarks />
         : (
           <div class='automaton-island-host mx-auto min-h-0 w-full max-w-7xl flex-1 px-0 pb-7 sm:px-4 lg:px-10 lg:pb-0'>
             {mode() === 'haskell' ? <Automaton /> : <BloodAutomaton />}

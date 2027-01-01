@@ -37,3 +37,17 @@ test:
     fi
     just frontend::test
     just backend::test
+
+# Rerun the Compare tab benchmarks with a local copy of the Haskell assets.
+automata-bench:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    blood_bin="${BLOOD_BIN:-$HOME/.blood/toolchains/v0.0.28/blood}"
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    cp -R ../automata.blood/{package.blood,package.lock,src,justfile} "$tmp/"
+    cp frontend/bench/adapter.blood "$tmp/src/client/"
+    sed -i 's/symbols: \[/symbols: ["bench_open", "bench_row", "bench_step", "bench_close", /' "$tmp/package.blood"
+    (cd "$tmp" && PATH="$(dirname "$blood_bin"):$PATH" just wasm)
+    cd frontend
+    deno run --frozen --allow-read --allow-sys=cpus --allow-write=src/lib/automata_bench.json bench/run.ts "$tmp/automata.wasm"

@@ -188,6 +188,33 @@ Large objects can start streaming without being buffered into application
 memory. Invalid static paths receive a cheap local 404 and never invoke S3 or
 the SSR renderer.
 
+### Automata benchmarks
+
+The Compare tab renders a saved report from `frontend/src/lib/automata_bench.json`.
+To refresh it, use the same `../automata.blood` source and Blood 0.0.28 toolchain
+as the lab. With the local asset gateway running on port 8080, run
+
+```sh
+just blood-wasm
+for file in automaton.js automaton.wasm; do
+    curl -fsSL "http://127.0.0.1:8080/static/automaton/$file" -o "automaton/$file"
+done
+just automata-bench
+```
+
+The recipe builds a temporary Blood module exposing `Client.advance` and uses
+the lab's Haskell JSFFI loader and `nextGrid`. It leaves both lab binaries
+untouched. The size measurements and SHA-256 hashes use the original WASM
+files, excluding JavaScript. Gzip is a level-9 estimate.
+
+Each case starts from a fixed seed with uniformly sampled valid states. A
+separate pass checks every generation cell by cell and aborts on a mismatch.
+Deno then runs each engine separately, alternating order, with three warm-ups
+and twelve timed batches of twenty generations. The table reports the median
+batch time divided by twenty. Calls across the JS/WASM boundary are included.
+Grid setup, startup, validation and drawing are excluded. These figures compare
+the two implementations on the recorded machine.
+
 ## Failure behavior
 
 The HTTP server remains in control when dependencies fail:

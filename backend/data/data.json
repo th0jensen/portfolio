@@ -129,12 +129,12 @@
         "WebAssembly": "#654FF0",
         "TypeScript": "#3178C6"
       },
-      "description": "Side-by-side cellular automata labs: the original Haskell engine and an improved handmade Blood engine, both compiled to WebAssembly.",
-      "overview": "This lab keeps the original Haskell cellular automata engine beside an improved, handmade Blood rewrite of that engine. Both compile to WebAssembly so their stepping cost, memory, and interface can be compared in the browser. The Haskell version still uses a TypeScript frontend. The Blood version serves its own self-contained interface from the WASM module.\n\nBoth engines support Conway's Game of Life, Seeds, Brian's Brain, and WireWorld, with live grid editing, templates, and generation controls.",
+      "description": "Run cellular automata in Blood or Haskell and compare WebAssembly module sizes and generation times across four rules.",
+      "overview": "I rewrote my Haskell cellular automata engine by hand in Blood. The new WebAssembly module includes its own interface, while the original Haskell engine uses a TypeScript frontend. The Compare tab shows how much space each module takes and how long each engine needs to advance the same grids.\n\nBoth engines support Conway's Game of Life, Seeds, Brian's Brain, and WireWorld, with live grid editing, templates, and generation controls.",
       "highlights": [
         "Original Haskell automaton engine compiled to WebAssembly",
-        "Improved handmade Blood engine with a self-contained WASM interface",
-        "Side-by-side comparison of the two engines in the browser"
+        "Blood rewrite with a self-contained WASM interface",
+        "Reproducible benchmarks with cell-by-cell verification"
       ],
       "source_type": "internal",
       "source_link": "/automata"

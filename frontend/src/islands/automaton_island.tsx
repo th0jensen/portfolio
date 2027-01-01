@@ -14,7 +14,6 @@ import {
   minimumGridSize,
   normalizeGridSize,
 } from '../lib/automaton.ts';
-import { registerHaskellBridge, syncHaskellStroke } from '../lib/automaton_compare.ts';
 import Icon from '../lib/icon.tsx';
 import { useLocale } from '../lib/locale.ts';
 
@@ -198,7 +197,6 @@ export default function Automaton() {
     let cancelled = false;
     teardown = () => {
       cancelled = true;
-      registerHaskellBridge(null);
     };
     // Ilha invokes refs before attaching children (including during hydration).
     // Wait for the completed render and skip refs disposed by a newer render.
@@ -340,23 +338,8 @@ export default function Automaton() {
 
     animationFrameId = requestAnimationFrame(animate);
 
-    registerHaskellBridge({
-      size: () => {
-        const grid = engineState()?.grid;
-        return grid ? { width: grid.width, height: grid.height } : null;
-      },
-      paint: (from, to, erase) => {
-        const engine = engineState();
-        if (!engine || status() !== 'ready') return;
-        const value = erase ? 0 : paintState();
-        engine.paintLine(from, to, value);
-        drawGrid(host, engine, automatonDefinition(automatonId()));
-      },
-    });
-
     return () => {
       disposed = true;
-      registerHaskellBridge(null);
       cancelAnimationFrame(animationFrameId);
       resizeObserver.disconnect();
       themeObserver.disconnect();
@@ -575,7 +558,6 @@ export default function Automaton() {
 
     event.target.setPointerCapture(event.pointerId);
     engine.paintLine(cell, cell, value);
-    syncHaskellStroke(cell, cell, value === 0);
     paintSessions.set(host, {
       pointerId: event.pointerId,
       lastCell: cell,
@@ -599,7 +581,6 @@ export default function Automaton() {
     if (!cell) return;
     const value = (event.buttons & 2) === 0 ? paintState() : 0;
     engine.paintLine(session.lastCell ?? cell, cell, value);
-    syncHaskellStroke(session.lastCell ?? cell, cell, value === 0);
     session.lastCell = cell;
     drawGrid(host, engine, automatonDefinition(automatonId()));
   };

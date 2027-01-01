@@ -1,5 +1,4 @@
 import { atom } from 'ilha';
-import { attachBloodCanvasSync } from '../lib/automaton_compare.ts';
 import { start } from '../lib/blood-ui/host.js';
 import { useLocale } from '../lib/locale.ts';
 
@@ -9,7 +8,6 @@ type BloodStatus = 'loading' | 'ready' | 'error';
 let mountedHost: HTMLDivElement | null = null;
 let boot: Promise<void> | null = null;
 let stopHost: (() => void) | undefined;
-let detachSync: (() => void) | undefined;
 let publishStatus: (status: BloodStatus, error?: string) => void = () => {};
 
 function ensureSurface(host: HTMLDivElement): void {
@@ -25,15 +23,14 @@ function ensureSurface(host: HTMLDivElement): void {
 }
 
 function shutdownBlood(): void {
-  detachSync?.();
-  detachSync = undefined;
   stopHost?.();
   stopHost = undefined;
   boot = null;
 }
 
 function bootBlood(host: HTMLDivElement, locale: () => string): Promise<void> {
-  boot ??= Promise.resolve().then(() => {
+  if (boot) return boot;
+  const pending = Promise.resolve().then(() => {
     ensureSurface(host);
     return start({
       wasmUrl: '/static/automaton/automata.wasm',
@@ -41,16 +38,17 @@ function bootBlood(host: HTMLDivElement, locale: () => string): Promise<void> {
       norwegian: () => locale() === 'no',
     });
   }).then((stop) => {
+    // Switching tabs can unmount the lab while its WASM is still loading.
+    if (boot !== pending || !host.isConnected) return stop();
     stopHost = stop;
-    const surface = host.querySelector<HTMLElement>('#surface');
-    detachSync?.();
-    detachSync = surface ? attachBloodCanvasSync(surface) : undefined;
     publishStatus('ready');
   }).catch((error) => {
+    if (boot !== pending) return;
     boot = null;
     publishStatus('error', error instanceof Error ? error.message : String(error));
   });
-  return boot;
+  boot = pending;
+  return pending;
 }
 
 export default function BloodAutomaton() {
@@ -96,19 +94,6 @@ export default function BloodAutomaton() {
       ref={mountBlood}
       class='blood-automaton relative flex h-full min-h-0 w-full flex-col bg-card'
     >
-      <div
-        class='blood-pane-bar flex shrink-0 items-center justify-between gap-3 border-b px-3 py-2'
-        data-blood-pane-bar
-      >
-        <p class='font-mono text-[0.625rem] uppercase tracking-[0.16em] text-[var(--blood)]'>
-          Blood
-        </p>
-        {statusLabel && (
-          <p class='truncate font-mono text-[0.625rem] uppercase tracking-[0.12em] text-muted-foreground'>
-            {statusLabel}
-          </p>
-        )}
-      </div>
       <div
         class='relative min-h-0 flex-1'
         data-blood-mount
