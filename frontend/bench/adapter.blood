@@ -1,0 +1,37 @@
+namespace automata.client
+
+// The shipped surface schedules and draws frames. Expose one generation at
+// a time for the benchmark, using the same Client.advance as step_surface.
+@export("bench_open")
+pub fn bench_open(size: u16, rule: u32) -> u64 {
+    let client = Client {
+        grid: automata.engine.Grid.new(size, size),
+        rule: match rule {
+            0 => .ConwayID,
+            1 => .SeedsID,
+            2 => .BriansBrainID,
+            _ => .WireworldID,
+        },
+    }
+    match std.hot.try_box_new(move client) { .Ok(handle) => handle, .Err(_) => 0 }
+}
+
+@export("bench_row")
+pub fn bench_row(handle: u64, y: u32) -> u32 {
+    let .Some(client) = std.hot.try_box_take<Client>(handle) else { return 0 }
+    defer { let _ = std.hot.try_box_put(handle, move client) }
+    provide { Browser } {
+        return Browser.pointer(client.grid.vector[y.to_u64()])
+    }
+}
+
+@export("bench_step")
+pub fn bench_step(handle: u64) -> bool {
+    std.hot.try_with_box_mut(handle, | mut client: Client | {
+        client.advance()
+        true
+    }) ?? false
+}
+
+@export("bench_close")
+pub fn bench_close(handle: u64) { let _ = std.hot.try_box_drop<Client>(handle) }

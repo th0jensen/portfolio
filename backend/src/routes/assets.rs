@@ -18,7 +18,7 @@ use crate::{AppState, routes::pages::not_found_response};
 
 const HEADSHOT_CACHE_CONTROL: &str = "public, max-age=86400";
 
-const ASSETS: [&str; 17] = [
+const ASSETS: [&str; 18] = [
     "headshot.webp",
     "images/og-card.png",
     "images/og-card.webp",
@@ -31,6 +31,7 @@ const ASSETS: [&str; 17] = [
     "resume.pdf",
     "automaton/automaton.js",
     "automaton/automaton.wasm",
+    "automaton/automata.wasm",
     "automaton/patterns/conway/oscillator.toml",
     "automaton/patterns/seeds/triangle.toml",
     "automaton/patterns/briansbrain/diamond.toml",
@@ -375,7 +376,8 @@ mod tests {
 
     #[test]
     fn allowlist_includes_the_automaton_pattern_files() {
-        assert_eq!(ASSETS.len(), 17);
+        assert_eq!(ASSETS.len(), 18);
+        assert!(ASSETS.contains(&"automaton/automata.wasm"));
         assert!(ASSETS.contains(&"automaton/patterns/conway/oscillator.toml"));
         assert!(ASSETS.contains(&"automaton/patterns/wireworld/xor.toml"));
     }

@@ -110,7 +110,7 @@ impl RenderRoute {
             },
             Self::Automata => RouteSeo {
                 title: "Cellular Automata — Thomas Jensen",
-                description: "An interactive cellular automaton engine, written in Haskell and compiled to WebAssembly.",
+                description: "Run cellular automata in Blood or Haskell and compare WebAssembly module sizes and generation times across four rules.",
                 og_type: "website",
                 structured_data: StructuredData::None,
             },

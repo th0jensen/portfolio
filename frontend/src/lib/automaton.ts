@@ -160,7 +160,7 @@ export function getAutomaton(): Promise<AutomatonExports> {
   return automatonPromise;
 }
 
-export async function loadWasm(): Promise<AutomatonExports> {
+export async function loadWasm(base = '/static/automaton/'): Promise<AutomatonExports> {
   const wasi = new WASI(
     ['automaton'],
     [],
@@ -172,8 +172,8 @@ export async function loadWasm(): Promise<AutomatonExports> {
   );
   const exportsForImports: Record<string, unknown> = {};
 
-  const jsFfiUrl = '/static/automaton/automaton.js';
-  const wasmUrl = '/static/automaton/automaton.wasm';
+  const jsFfiUrl = base + 'automaton.js';
+  const wasmUrl = base + 'automaton.wasm';
   const [jsFfiModule, response] = await Promise.all([
     // This module is generated at deployment time, so Vite must leave its
     // URL external rather than resolving or bundling it at build time.

@@ -20,7 +20,7 @@
     "void": "npm:void@1.9.1"
   },
   "lint": {
-    "exclude": ["src/bindings/**"]
+    "exclude": ["src/bindings/**", "src/lib/blood-ui/**"]
   },
   "fmt": {
     "useTabs": false,
@@ -28,7 +28,8 @@
     "indentWidth": 2,
     "semiColons": true,
     "singleQuote": true,
-    "proseWrap": "preserve"
+    "proseWrap": "preserve",
+    "exclude": ["src/lib/blood-ui/**"]
   },
   "compilerOptions": {
     "lib": [

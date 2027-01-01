@@ -174,7 +174,7 @@ adds no startup network dependency or browser request waterfall.
 
 ### Object storage gateway
 
-Images, the résumé, automata JavaScript, and WebAssembly remain in S3 object storage. Axum
+Images, the résumé, automata JavaScript, and both Haskell and Blood WebAssembly modules remain in S3 object storage. Axum
 provides an allowlisted streaming gateway at `/static/*` and preserves normal
 HTTP asset semantics:
 
@@ -187,6 +187,43 @@ HTTP asset semantics:
 Large objects can start streaming without being buffered into application
 memory. Invalid static paths receive a cheap local 404 and never invoke S3 or
 the SSR renderer.
+
+### Automata benchmarks
+
+The Compare tab renders a saved report from `frontend/src/lib/automata_bench.json`.
+To refresh it, use the same `../automata.blood` source and Blood 0.0.28 toolchain
+as the lab. With the local asset gateway running on port 8080, run
+
+```sh
+just blood-wasm
+for file in automaton.js automaton.wasm; do
+    curl -fsSL "http://127.0.0.1:8080/static/automaton/$file" -o "automaton/$file"
+done
+just automata-bench
+```
+
+The recipe builds a temporary Blood module exposing `Client.advance` and uses
+the lab's Haskell JSFFI loader and `nextGrid`. It leaves both lab binaries
+untouched. The size measurements and SHA-256 hashes use the original WASM
+files, excluding JavaScript. Gzip is a level-9 estimate.
+
+When replacing `automaton/automata.wasm` in storage, commit the report from
+the same build. The Blood tab uses the first 12 characters of the recorded
+SHA-256 as a cache key so browsers fetch the updated module after deployment.
+
+Each case starts from a fixed seed with uniformly sampled valid states. A
+separate pass checks every generation cell by cell and aborts on a mismatch.
+Deno then runs each engine separately, alternating order, with three warm-ups
+and twelve timed batches of twenty generations. The table reports the median
+batch time divided by twenty. The grid comparison uses the 95th percentile
+of the 240 individual step times (the 228th shortest step). Each target shows
+the largest tested Conway square whose 95th percentile fits within 1000 ms
+divided by the target rate. The slider uses only measured grid sizes. Timing
+noise means smaller sizes can occasionally miss the same deadline.
+
+These figures include calls across the JS/WASM boundary. They exclude grid
+setup, startup, validation and drawing. Browser playback also has to render
+each frame, so the measured limits apply to simulation on the recorded machine.
 
 ## Failure behavior
 

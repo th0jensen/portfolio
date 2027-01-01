@@ -125,15 +125,16 @@
       "image_url": "/static/images/automaton.svg",
       "technologies": {
         "Haskell": "#5D4F85",
+        "Blood": "#DC1F3A",
         "WebAssembly": "#654FF0",
         "TypeScript": "#3178C6"
       },
-      "description": "A Haskell-to-WASM cellular automata lab with live editing, multiple rules, and a responsive interface.",
-      "overview": "This is a cellular automata engine written in Haskell and compiled to WebAssembly, with a TypeScript frontend for running and editing it in the browser. The engine supports several classic rule sets, including Conway's Game of Life, Seeds, Brian's Brain, and WireWorld, each with its own starting patterns.\n\nThe interface lets you edit the grid directly, step through generations, and switch rule sets without reloading, so the WASM engine and the UI stay in sync as state changes.",
+      "description": "Run cellular automata in Blood or Haskell and compare WebAssembly module sizes and generation times across four rules.",
+      "overview": "I rewrote my Haskell cellular automata engine by hand in Blood. The new WebAssembly module includes its own interface, while the original Haskell engine uses a TypeScript frontend. The Compare tab shows how much space each module takes and how long each engine needs to advance the same grids.\n\nBoth engines support Conway's Game of Life, Seeds, Brian's Brain, and WireWorld, with live grid editing, templates, and generation controls.",
       "highlights": [
-        "Haskell automaton engine compiled to WebAssembly",
-        "Conway's Game of Life, Seeds, Brian's Brain, and WireWorld rule sets",
-        "Live grid editing and rule switching in the browser"
+        "Original Haskell automaton engine compiled to WebAssembly",
+        "Blood rewrite with a self-contained WASM interface",
+        "Reproducible benchmarks with cell-by-cell verification"
       ],
       "source_type": "internal",
       "source_link": "/automata"
@@ -212,7 +213,7 @@
     },
     {
       "name": "th0jensen/automata",
-      "description": "A generic cellular automata engine written in Haskell and compiled to WebAssembly for the portfolio lab.",
+      "description": "The original Haskell cellular automata engine compiled to WebAssembly for the portfolio lab.",
       "url": "https://github.com/th0jensen/automata",
       "stars": 0,
       "forks": 0,
