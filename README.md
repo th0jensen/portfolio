@@ -207,6 +207,10 @@ the lab's Haskell JSFFI loader and `nextGrid`. It leaves both lab binaries
 untouched. The size measurements and SHA-256 hashes use the original WASM
 files, excluding JavaScript. Gzip is a level-9 estimate.
 
+When replacing `automaton/automata.wasm` in storage, commit the report from
+the same build. The Blood tab uses the first 12 characters of the recorded
+SHA-256 as a cache key so browsers fetch the updated module after deployment.
+
 Each case starts from a fixed seed with uniformly sampled valid states. A
 separate pass checks every generation cell by cell and aborts on a mismatch.
 Deno then runs each engine separately, alternating order, with three warm-ups

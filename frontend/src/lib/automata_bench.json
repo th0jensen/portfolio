@@ -13,229 +13,229 @@
     "gzip": 887642
   },
   "blood": {
-    "sha256": "7bd62b8e30d01cc183f9e700cfe6cb546a1a44b46241a387ebe4bff53dd07e79",
-    "raw": 1369366,
-    "gzip": 501794
+    "sha256": "440a2bbc24d2c8940b021a02a9eb50252e4f2d3cd39901226e533729d9d245f6",
+    "raw": 1376132,
+    "gzip": 505412
   },
   "results": [
     {
       "rule": 0,
       "size": 48,
-      "haskell": 2.682266,
-      "blood": 0.529615,
+      "haskell": 2.761868,
+      "blood": 0.544484,
       "p95": {
-        "haskell": 2.903872,
-        "blood": 0.619092
+        "haskell": 3.016299,
+        "blood": 0.635375
       }
     },
     {
       "rule": 0,
       "size": 60,
-      "haskell": 4.165612,
-      "blood": 0.826867,
+      "haskell": 4.385436,
+      "blood": 0.864458,
       "p95": {
-        "haskell": 4.334591,
-        "blood": 0.941716
+        "haskell": 4.660433,
+        "blood": 0.940487
       }
     },
     {
       "rule": 0,
       "size": 72,
-      "haskell": 6.435016,
-      "blood": 1.231961,
+      "haskell": 6.250773,
+      "blood": 1.220352,
       "p95": {
-        "haskell": 6.938972,
-        "blood": 1.356167
+        "haskell": 6.731854,
+        "blood": 1.322993
       }
     },
     {
       "rule": 0,
       "size": 84,
-      "haskell": 8.020513,
-      "blood": 1.614384,
+      "haskell": 7.972904,
+      "blood": 1.59048,
       "p95": {
-        "haskell": 8.517822,
-        "blood": 1.756912
+        "haskell": 8.599694,
+        "blood": 1.82068
       }
     },
     {
       "rule": 0,
       "size": 96,
-      "haskell": 10.615078,
-      "blood": 2.135208,
+      "haskell": 10.464507,
+      "blood": 2.11165,
       "p95": {
-        "haskell": 11.640536,
-        "blood": 2.358432
+        "haskell": 11.238949,
+        "blood": 2.364544
       }
     },
     {
       "rule": 0,
       "size": 108,
-      "haskell": 14.158204,
-      "blood": 2.782827,
+      "haskell": 12.823662,
+      "blood": 2.643443,
       "p95": {
-        "haskell": 14.865535,
-        "blood": 3.013657
+        "haskell": 14.008101,
+        "blood": 3.0008
       }
     },
     {
       "rule": 0,
       "size": 120,
-      "haskell": 17.555252,
-      "blood": 3.548962,
+      "haskell": 16.341333,
+      "blood": 3.253118,
       "p95": {
-        "haskell": 18.923031,
-        "blood": 3.951576
+        "haskell": 17.755978,
+        "blood": 3.626766
       }
     },
     {
       "rule": 0,
       "size": 132,
-      "haskell": 21.206018,
-      "blood": 4.218395,
+      "haskell": 19.624309,
+      "blood": 3.928688,
       "p95": {
-        "haskell": 23.399653,
-        "blood": 4.92166
+        "haskell": 20.801554,
+        "blood": 4.480288
       }
     },
     {
       "rule": 0,
       "size": 144,
-      "haskell": 25.61459,
-      "blood": 4.985309,
+      "haskell": 23.589543,
+      "blood": 4.706629,
       "p95": {
-        "haskell": 26.793954,
-        "blood": 5.4061
+        "haskell": 25.186203,
+        "blood": 5.29662
       }
     },
     {
       "rule": 0,
       "size": 156,
-      "haskell": 29.732863,
-      "blood": 5.76817,
+      "haskell": 28.279169,
+      "blood": 5.520729,
       "p95": {
-        "haskell": 30.922733,
-        "blood": 6.375012
+        "haskell": 29.933433,
+        "blood": 6.194525
       }
     },
     {
       "rule": 0,
       "size": 168,
-      "haskell": 34.268184,
-      "blood": 6.877755,
+      "haskell": 32.151536,
+      "blood": 6.342426,
       "p95": {
-        "haskell": 65.425063,
-        "blood": 7.491098
+        "haskell": 33.75274,
+        "blood": 6.866927
       }
     },
     {
       "rule": 0,
       "size": 192,
-      "haskell": 44.831966,
-      "blood": 9.044111,
+      "haskell": 41.950617,
+      "blood": 8.321404,
       "p95": {
-        "haskell": 47.142221,
-        "blood": 18.317343
+        "haskell": 43.790471,
+        "blood": 9.015905
       }
     },
     {
       "rule": 0,
       "size": 216,
-      "haskell": 57.440815,
-      "blood": 11.417354,
+      "haskell": 53.655214,
+      "blood": 10.400526,
       "p95": {
-        "haskell": 62.279893,
-        "blood": 12.792696
+        "haskell": 56.738928,
+        "blood": 12.218331
       }
     },
     {
       "rule": 0,
       "size": 228,
-      "haskell": 63.406247,
-      "blood": 12.399075,
+      "haskell": 60.083041,
+      "blood": 11.634078,
       "p95": {
-        "haskell": 67.467729,
-        "blood": 13.735348
+        "haskell": 66.701677,
+        "blood": 13.462543
       }
     },
     {
       "rule": 0,
       "size": 240,
-      "haskell": 76.126013,
-      "blood": 14.117215,
+      "haskell": 66.248688,
+      "blood": 13.120438,
       "p95": {
-        "haskell": 80.996659,
-        "blood": 16.990867
+        "haskell": 71.221312,
+        "blood": 14.658621
       }
     },
     {
       "rule": 0,
       "size": 252,
-      "haskell": 85.145204,
-      "blood": 15.901207,
+      "haskell": 73.157614,
+      "blood": 14.274412,
       "p95": {
-        "haskell": 100.343713,
-        "blood": 17.886704
+        "haskell": 79.70904,
+        "blood": 15.580409
       }
     },
     {
       "rule": 0,
       "size": 264,
-      "haskell": 92.38967,
-      "blood": 17.466981,
+      "haskell": 81.780233,
+      "blood": 15.923145,
       "p95": {
-        "haskell": 102.21972,
-        "blood": 19.19984
+        "haskell": 88.760303,
+        "blood": 18.466956
       }
     },
     {
       "rule": 0,
       "size": 288,
-      "haskell": 111.584647,
-      "blood": 20.750199,
+      "haskell": 96.4858,
+      "blood": 18.779975,
       "p95": {
-        "haskell": 117.677083,
-        "blood": 23.890764
+        "haskell": 104.398962,
+        "blood": 20.735549
       }
     },
     {
       "rule": 0,
       "size": 300,
-      "haskell": 120.704276,
-      "blood": 22.688923,
+      "haskell": 104.714584,
+      "blood": 20.627751,
       "p95": {
-        "haskell": 127.394553,
-        "blood": 23.935236
+        "haskell": 116.033464,
+        "blood": 24.018718
       }
     },
     {
       "rule": 1,
       "size": 72,
-      "haskell": 7.098793,
-      "blood": 1.295362,
+      "haskell": 6.425512,
+      "blood": 1.229735,
       "p95": {
-        "haskell": 7.594202,
-        "blood": 1.445943
+        "haskell": 6.775999,
+        "blood": 1.350671
       }
     },
     {
       "rule": 2,
       "size": 72,
-      "haskell": 7.136791,
-      "blood": 1.257791,
+      "haskell": 5.982818,
+      "blood": 1.146606,
       "p95": {
-        "haskell": 8.772863,
-        "blood": 1.504888
+        "haskell": 6.442734,
+        "blood": 1.277123
       }
     },
     {
       "rule": 3,
       "size": 72,
-      "haskell": 6.739951,
-      "blood": 0.353535,
+      "haskell": 5.755045,
+      "blood": 0.332727,
       "p95": {
-        "haskell": 12.474331,
-        "blood": 0.639213
+        "haskell": 6.182819,
+        "blood": 0.355137
       }
     }
   ]

@@ -1,4 +1,5 @@
 import { atom } from 'ilha';
+import report from '../lib/automata_bench.json' with { type: 'json' };
 import { start } from '../lib/blood-ui/host.js';
 import { useLocale } from '../lib/locale.ts';
 
@@ -33,7 +34,7 @@ function bootBlood(host: HTMLDivElement, locale: () => string): Promise<void> {
   const pending = Promise.resolve().then(() => {
     ensureSurface(host);
     return start({
-      wasmUrl: '/static/automaton/automata.wasm',
+      wasmUrl: `/static/automaton/automata.wasm?v=${report.blood.sha256.slice(0, 12)}`,
       dark: () => document.documentElement.classList.contains('dark'),
       norwegian: () => locale() === 'no',
     });
