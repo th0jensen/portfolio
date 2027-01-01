@@ -211,9 +211,15 @@ Each case starts from a fixed seed with uniformly sampled valid states. A
 separate pass checks every generation cell by cell and aborts on a mismatch.
 Deno then runs each engine separately, alternating order, with three warm-ups
 and twelve timed batches of twenty generations. The table reports the median
-batch time divided by twenty. Calls across the JS/WASM boundary are included.
-Grid setup, startup, validation and drawing are excluded. These figures compare
-the two implementations on the recorded machine.
+batch time divided by twenty. The grid comparison uses the 95th percentile
+of the 240 individual step times (the 228th shortest step). Each target shows
+the largest tested Conway square whose 95th percentile fits within 1000 ms
+divided by the target rate. The slider uses only measured grid sizes. Timing
+noise means smaller sizes can occasionally miss the same deadline.
+
+These figures include calls across the JS/WASM boundary. They exclude grid
+setup, startup, validation and drawing. Browser playback also has to render
+each frame, so the measured limits apply to simulation on the recorded machine.
 
 ## Failure behavior
 

@@ -48,15 +48,18 @@ function bloodRow(handle: bigint, y: number, size: number) {
 async function measure(rule: number, size: number) {
   const cells = seed(size, rule);
   const reference: Int32Array[] = [];
-  async function sample(engine: 'haskell' | 'blood', verify: boolean) {
+  const durations = { haskell: [] as number[], blood: [] as number[] };
+  async function sample(engine: 'haskell' | 'blood', phase: 'verify' | 'warmup' | 'time') {
     if (engine === 'haskell') {
       let grid = await haskell.createGrid(size, size);
       const view = () => new Int32Array(haskell.memory.buffer, grid.pointer, cells.length);
       view().set(cells);
       const start = performance.now();
       for (let i = 0; i < steps; i++) {
+        const before = performance.now();
         grid = await haskell.nextGrid(grid.pointer, rule);
-        if (verify) reference.push(view().slice());
+        if (phase === 'time') durations.haskell.push(performance.now() - before);
+        if (phase === 'verify') reference.push(view().slice());
       }
       return (performance.now() - start) / steps;
     }
@@ -69,8 +72,10 @@ async function measure(rule: number, size: number) {
       }
       const start = performance.now();
       for (let i = 0; i < steps; i++) {
+        const before = performance.now();
         if (!blood.bench_step(handle)) throw Error('Blood step failed');
-        if (verify) {
+        if (phase === 'time') durations.blood.push(performance.now() - before);
+        if (phase === 'verify') {
           for (let y = 0; y < size; y++) {
             const row = bloodRow(handle, y, size);
             for (let x = 0; x < size; x++) {
@@ -89,13 +94,13 @@ async function measure(rule: number, size: number) {
     }
   }
 
-  await sample('haskell', true);
-  await sample('blood', true);
+  await sample('haskell', 'verify');
+  await sample('blood', 'verify');
   const times = { haskell: [] as number[], blood: [] as number[] };
   const order = ['haskell', 'blood'] as const;
   for (let i = -warmups; i < runs; i++) {
     for (const engine of i % 2 ? order.toReversed() : order) {
-      const elapsed = await sample(engine, false);
+      const elapsed = await sample(engine, i < 0 ? 'warmup' : 'time');
       if (i >= 0) times[engine].push(elapsed);
     }
   }
@@ -103,14 +108,46 @@ async function measure(rule: number, size: number) {
     values.sort((a, b) => a - b);
     return Number(((values[runs / 2 - 1] + values[runs / 2]) / 2).toFixed(6));
   }
-  const result = { rule, size, haskell: median(times.haskell), blood: median(times.blood) };
+  function p95(values: number[]) {
+    values.sort((a, b) => a - b);
+    return Number(values[Math.ceil(values.length * 0.95) - 1].toFixed(6));
+  }
+  const result = {
+    rule,
+    size,
+    haskell: median(times.haskell),
+    blood: median(times.blood),
+    p95: { haskell: p95(durations.haskell), blood: p95(durations.blood) },
+  };
   console.log(result);
   return result;
 }
 
 const results = [];
-for (const rule of [0, 1, 2, 3]) results.push(await measure(rule, 72));
-for (const size of [144, 300]) results.push(await measure(0, size));
+// Sample more densely near the 30, 60 and 120 steps/s thresholds.
+const widths = [
+  48,
+  60,
+  72,
+  84,
+  96,
+  108,
+  120,
+  132,
+  144,
+  156,
+  168,
+  192,
+  216,
+  228,
+  240,
+  252,
+  264,
+  288,
+  300,
+];
+for (const size of widths) results.push(await measure(0, size));
+for (const rule of [1, 2, 3]) results.push(await measure(rule, 72));
 
 const report = {
   date: new Date().toISOString().slice(0, 10),
