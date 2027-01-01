@@ -1,4 +1,5 @@
 import { atom } from 'ilha';
+import { attachBloodCanvasSync } from '../lib/automaton_compare.ts';
 import { start } from '../lib/blood-ui/host.js';
 import { useLocale } from '../lib/locale.ts';
 
@@ -8,6 +9,7 @@ type BloodStatus = 'loading' | 'ready' | 'error';
 let mountedHost: HTMLDivElement | null = null;
 let boot: Promise<void> | null = null;
 let stopHost: (() => void) | undefined;
+let detachSync: (() => void) | undefined;
 let publishStatus: (status: BloodStatus, error?: string) => void = () => {};
 
 function ensureSurface(host: HTMLDivElement): void {
@@ -22,6 +24,14 @@ function ensureSurface(host: HTMLDivElement): void {
   `;
 }
 
+function shutdownBlood(): void {
+  detachSync?.();
+  detachSync = undefined;
+  stopHost?.();
+  stopHost = undefined;
+  boot = null;
+}
+
 function bootBlood(host: HTMLDivElement, locale: () => string): Promise<void> {
   boot ??= Promise.resolve().then(() => {
     ensureSurface(host);
@@ -32,6 +42,9 @@ function bootBlood(host: HTMLDivElement, locale: () => string): Promise<void> {
     });
   }).then((stop) => {
     stopHost = stop;
+    const surface = host.querySelector<HTMLElement>('#surface');
+    detachSync?.();
+    detachSync = surface ? attachBloodCanvasSync(surface) : undefined;
     publishStatus('ready');
   }).catch((error) => {
     boot = null;
@@ -42,7 +55,7 @@ function bootBlood(host: HTMLDivElement, locale: () => string): Promise<void> {
 
 export default function BloodAutomaton() {
   const locale = useLocale();
-  const status = atom<BloodStatus>(stopHost ? 'ready' : 'loading');
+  const status = atom<BloodStatus>('loading');
   const errorMessage = atom('');
   publishStatus = (next, error = '') => {
     status.set(next);
@@ -54,15 +67,19 @@ export default function BloodAutomaton() {
     if (!host || typeof window === 'undefined') {
       queueMicrotask(() => {
         if (mountedHost?.isConnected) return;
-        stopHost?.();
-        stopHost = undefined;
-        boot = null;
+        shutdownBlood();
       });
       return;
     }
 
     queueMicrotask(() => {
       if (mountedHost !== host || !host.isConnected) return;
+      const liveSurface = host.querySelector('#surface');
+      if (boot && stopHost && liveSurface) {
+        publishStatus('ready');
+        return;
+      }
+      if (boot && !liveSurface) shutdownBlood();
       void bootBlood(host, () => locale());
     });
   };
