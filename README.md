@@ -174,7 +174,7 @@ adds no startup network dependency or browser request waterfall.
 
 ### Object storage gateway
 
-Images, the résumé, automata JavaScript, and WebAssembly remain in S3 object storage. Axum
+Images, the résumé, automata JavaScript, and both Haskell and Blood WebAssembly modules remain in S3 object storage. Axum
 provides an allowlisted streaming gateway at `/static/*` and preserves normal
 HTTP asset semantics:
 

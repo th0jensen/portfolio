@@ -1,0 +1,4 @@
+The JavaScript host in this directory is adapted from Blood 0.0.28 `pkg/ui/web`
+(MIT, Copyright (c) 2026 Anomaly). `window.js` and `host.js` were changed to
+load `automata.wasm`, supply `env.client_now` / `env.client_pointer`, and copy
+frames through `read_frame`.

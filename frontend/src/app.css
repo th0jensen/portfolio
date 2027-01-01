@@ -258,6 +258,25 @@ body:has(.automaton-page) footer {
   min-height: 0;
 }
 
+.automaton-compare {
+  min-height: 0;
+}
+
+.blood-automaton #surface {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.blood-automaton #surface > canvas,
+.blood-automaton #access,
+.blood-automaton #access-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 .technical-grid {
   background-image:
     linear-gradient(to right, hsl(var(--border) / var(--grid-major)) 1px,
